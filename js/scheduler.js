@@ -108,7 +108,12 @@
 
   function batchPlan(db, dish, step, qty) {
     const w = stepWeight(db, dish, step, qty);
-    const cap = Number(step.batchKg || db.settings.batchKg || 25);
+    let cap = Number(step.batchKg || db.settings.batchKg || 25);
+    // 若设备容量被现场改小，批次必须按最小可用容量拆分，不能生成超过锅容量的批次。
+    if (step.equipmentType) {
+      const caps = (db.equipment || []).filter(e => e.active !== false && e.type === step.equipmentType && (e.operations || []).includes(step.operation)).map(e => Number(e.capacityKg || 25)).filter(x => x > 0);
+      if (caps.length) cap = Math.min(cap, Math.min.apply(null, caps));
+    }
     if (w.status !== 'ok') return Object.assign({}, w, { batches: 0, cap });
     if (w.weightKg === 0) return Object.assign({}, w, { batches: 1, cap, batchWeight: 0 });
     const batches = Math.max(1, ceil(w.weightKg / cap));
