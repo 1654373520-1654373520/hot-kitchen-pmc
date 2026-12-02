@@ -1,0 +1,27 @@
+﻿# 测试/临时文件
+shots/
+*.png
+test_*.js
+cdp_*.js
+debug_*.js
+inspect_*.js
+patch_*.py
+build_seed.py
+extract_docx.py
+dump_dishes.py
+analyze.py
+make_test_xlsx.py
+*.log
+.chromepid
+.serverpid
+test_import.xlsx
+docx_blocks.json
+dishes_dump.txt
+dishes_raw.json
+/seed.js
+/seed.json
+node_modules/
+# 本地系统文件
+Thumbs.db
+.DS_Store
+
