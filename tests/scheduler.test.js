@@ -122,6 +122,71 @@ function run(db) { return S.build(db, '2026-12-05', {}); }
   const db = fresh(); add(db, '酸菜炒肉', 3000); const r = run(db);
   assert(r.newTasks.every(t => !(t.startMin < 810 && t.endMin > 720)), '12:00—13:30不得排产');
 }
+
+// 15 班次统一：早班/白班，无夜班
+{
+  const db = fresh();
+  assert(db.shifts.some(s => s.name === '早班'), '应有早班');
+  assert(db.shifts.some(s => s.name === '白班'), '应有白班');
+  assert(!db.shifts.some(s => /夜班|中班/.test(s.name)), '不应出现夜班/中班');
+  assert(!db.employees.some(e => /夜班|中班/.test(e.name) || /夜班|中班/.test(e.name)), '员工不应有夜班/中班称呼');
+}
+// 16 晚餐主荤可分配白班员工，且不早于13:30
+{
+  const db = fresh(); add(db, '红烧肉', 300, { meal: 'dinner' }); const r = run(db);
+  const normal = r.newTasks.filter(t => t.mealType === 'dinner' && !t.earlySauce);
+  assert(normal.length > 0, '晚餐主荤应生成任务');
+  assert(normal.every(t => t.startMin >= 810), '晚餐正常工序必须13:30以后');
+  assert(normal.every(t => t.employeeName && t.shiftId === 'SH-MID'), '晚餐正常工序应由白班员工执行');
+  assert(normal.every(t => t.endMin <= 990), '不得安排到16:30以后');
+}
+// 16b 历史员工班次字段为“白班/中班”名称时也能正确分配
+{
+  const db = fresh(); add(db, '红烧肉', 300, { meal: 'dinner' });
+  db.employees.forEach(e => { if (e.shiftId === 'SH-MID') e.shiftId = '白班'; });
+  const r = run(db);
+  assert(r.newTasks.filter(t => !t.earlySauce).length > 0, '班次名称字段也应能匹配晚餐主荤员工');
+  assert(r.newTasks.filter(t => t.employeeName && !t.earlySauce).every(t => t.shiftId === 'SH-MID' || t.shiftId === '白班'), '白班名称应映射到白班');
+}
+// 17 晚餐酱料允许10:00以后提前，其他仍13:30
+{
+  const db = fresh(); add(db, '红烧肉', 300, { meal: 'dinner' }); const r = run(db);
+  const sauce = r.newTasks.filter(t => t.stepName === '煮汁');
+  assert(sauce.length > 0, '晚餐酱料应有任务');
+  assert(sauce.some(t => t.startMin >= 600 && t.startMin < 720), '晚餐酱料应可在10:00—12:00提前熬制');
+  assert(sauce.every(t => t.startMin >= 600), '晚餐酱料不得早于10:00');
+  assert(r.newTasks.filter(t => t.mealType === 'dinner' && !t.earlySauce).every(t => t.startMin >= 810), '非酱料晚餐工序不得提前');
+}
+// 18 04:00—07:00硬约束
+{
+  const db = fresh(); add(db, '酸菜炒肉', 500); const r = run(db);
+  assert(r.newTasks.filter(t => t.stepName === '素菜焯水').every(t => t.startMin >= 420), '副荤/素菜焯水不得早于07:00');
+  assert(r.newTasks.filter(t => t.stepName === '肉类焯水').every(t => t.startMin >= 240), '肉类焯水可04:00起');
+  assert(r.newTasks.filter(t => t.startMin < 420).every(t => t.earlyEligible), '04:00—07:00只能安排允许的预处理');
+}
+// 19 炸制：第一遍可04:00，复炸07:00
+{
+  const db = fresh(); add(db, '小酥肉', 500); const r = run(db);
+  assert(r.newTasks.filter(t => t.stepName === '第一次炸制').every(t => t.startMin >= 240 && t.startMin < 420), '第一次炸制可在04:00—07:00');
+  assert(r.newTasks.filter(t => t.stepName === '第二次复炸').every(t => t.startMin >= 420), '复炸必须07:00以后');
+}
+// 20 工单合并：同员工/设备/菜品/工序，4批；空档保留时间段
+{
+  const base = { date: '2026-12-05', employeeId: 'e1', employeeName: '张三', shiftId: 'SH-MID', group: '主荤', equipmentId: 'M01', equipmentCode: 'M01', dishId: 'd1', dishName: '红烧肉', stepId: 's1', stepName: '焯水', operation: '焯水', durationMin: 20, totalBatches: 4, batchWeight: 25, unit: 'kg', qty: 100, status: '未开始' };
+  const raw = [
+    Object.assign({}, base, { id: 't1', startMin: 240, endMin: 260, batchNo: 1 }),
+    Object.assign({}, base, { id: 't2', startMin: 260, endMin: 280, batchNo: 2 }),
+    Object.assign({}, base, { id: 't3', startMin: 300, endMin: 320, batchNo: 3 }),
+    Object.assign({}, base, { id: 't4', startMin: 320, endMin: 340, batchNo: 4 })
+  ];
+  const merged = S.mergeTasks(raw);
+  assert(merged.length === 1, '同员工/锅位/菜品/工序的批次应合并为1行');
+  assert(merged[0].batchLabel === '4批', '合并后批次应为4批');
+  assert(merged[0].weightText === '100kg', '合并后总重量应为100kg');
+  assert(merged[0].timeText.includes('04:00—04:40') && merged[0].timeText.includes('05:00—05:40'), '中间空档必须保留实际时间段');
+  assert(raw[0].startMin === 240 && raw[0].endMin === 260, '合并不得修改后台原始任务');
+}
+
 console.log('\nPASS', passed, 'FAIL', failed);
 process.exit(failed ? 1 : 0);
 

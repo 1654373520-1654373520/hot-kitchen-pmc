@@ -191,11 +191,6 @@
   "dinnerDeadline": "16:30",
   "meals": [
    {
-    "id": "breakfast",
-    "name": "早餐",
-    "active": false
-   },
-   {
     "id": "lunch",
     "name": "午餐",
     "active": true
@@ -203,11 +198,6 @@
    {
     "id": "dinner",
     "name": "晚餐",
-    "active": true
-   },
-   {
-    "id": "afternoon",
-    "name": "下午生产",
     "active": true
    }
   ],
@@ -357,7 +347,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D001-02",
@@ -376,7 +367,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D001-03",
@@ -397,7 +389,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D001-04",
@@ -420,7 +413,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -505,7 +499,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D002-02",
@@ -524,7 +519,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D002-03",
@@ -545,7 +541,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D002-04",
@@ -568,7 +565,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -626,7 +624,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D003-02",
@@ -647,7 +646,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -721,7 +721,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D004-02",
@@ -742,7 +743,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -809,7 +811,8 @@
      "note": "",
      "sourceRaw": "30分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -877,7 +880,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D006-02",
@@ -896,7 +900,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D006-03",
@@ -918,7 +923,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -978,7 +984,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D007-02",
@@ -999,7 +1006,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1072,7 +1080,8 @@
      "note": "",
      "sourceRaw": "60分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1159,7 +1168,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D009-02",
@@ -1178,7 +1188,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D009-03",
@@ -1199,7 +1210,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D009-04",
@@ -1223,7 +1235,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D009-05",
@@ -1242,7 +1255,8 @@
      "note": "",
      "sourceRaw": "15分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     }
    ],
    "sourceOccurrences": [
@@ -1307,7 +1321,8 @@
      "note": "",
      "sourceRaw": "15分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1365,7 +1380,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D011-02",
@@ -1386,7 +1402,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1445,7 +1462,8 @@
      "note": "",
      "sourceRaw": "20分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1528,7 +1546,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D013-02",
@@ -1547,7 +1566,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D013-03",
@@ -1569,7 +1589,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1627,7 +1648,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D014-02",
@@ -1648,7 +1670,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1734,7 +1757,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D015-02",
@@ -1753,7 +1777,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D015-03",
@@ -1774,7 +1799,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D015-04",
@@ -1797,7 +1823,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1883,7 +1910,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D016-02",
@@ -1902,7 +1930,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D016-03",
@@ -1924,7 +1953,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -1982,7 +2012,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D017-02",
@@ -2003,7 +2034,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2091,7 +2123,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D018-02",
@@ -2110,7 +2143,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D018-03",
@@ -2129,7 +2163,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D018-04",
@@ -2152,7 +2187,8 @@
      "note": "",
      "sourceRaw": "35分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2227,7 +2263,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D019-02",
@@ -2246,7 +2283,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D019-03",
@@ -2268,7 +2306,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2326,7 +2365,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D020-02",
@@ -2347,7 +2387,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2414,7 +2455,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D021-02",
@@ -2435,7 +2477,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2496,7 +2539,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D022-02",
@@ -2517,7 +2561,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2579,7 +2624,8 @@
      "note": "",
      "sourceRaw": "30分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D023-02",
@@ -2600,7 +2646,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2676,7 +2723,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D024-02",
@@ -2695,7 +2743,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D024-03",
@@ -2717,7 +2766,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2775,7 +2825,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D025-02",
@@ -2796,7 +2847,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2857,7 +2909,8 @@
      "note": "",
      "sourceRaw": "25分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -2933,7 +2986,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D027-02",
@@ -2952,7 +3006,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D027-03",
@@ -2971,7 +3026,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D027-04",
@@ -2994,7 +3050,8 @@
      "note": "",
      "sourceRaw": "35分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3049,7 +3106,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D028-02",
@@ -3070,7 +3128,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D028-03",
@@ -3089,7 +3148,8 @@
      "note": "",
      "sourceRaw": "25分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3165,7 +3225,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D029-02",
@@ -3184,7 +3245,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D029-03",
@@ -3206,7 +3268,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3280,7 +3343,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D030-02",
@@ -3299,7 +3363,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D030-03",
@@ -3321,7 +3386,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3388,7 +3454,8 @@
      "note": "",
      "sourceRaw": "20分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D031-02",
@@ -3409,7 +3476,8 @@
      "note": "",
      "sourceRaw": "3分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3485,7 +3553,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D032-02",
@@ -3504,7 +3573,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D032-03",
@@ -3525,7 +3595,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D032-04",
@@ -3548,7 +3619,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3633,7 +3705,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D033-02",
@@ -3652,7 +3725,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D033-03",
@@ -3674,7 +3748,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3739,7 +3814,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D034-02",
@@ -3760,7 +3836,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3819,7 +3896,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3886,7 +3964,8 @@
      "note": "",
      "sourceRaw": "15分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D036-02",
@@ -3905,7 +3984,8 @@
      "note": "",
      "sourceRaw": "20分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -3971,7 +4051,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -4051,7 +4132,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D038-02",
@@ -4070,7 +4152,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D038-03",
@@ -4089,7 +4172,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D038-04",
@@ -4112,7 +4196,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -4197,7 +4282,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D039-02",
@@ -4216,7 +4302,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D039-03",
@@ -4237,7 +4324,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D039-04",
@@ -4260,7 +4348,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -4328,7 +4417,8 @@
      "note": "原始资料未提供标准工时，待完善",
      "sourceRaw": "原表未提供工时，待完善",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D040-02",
@@ -4349,7 +4439,8 @@
      "note": "原始资料未提供标准工时，待完善",
      "sourceRaw": "原表未提供工时，待完善",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D040-03",
@@ -4370,7 +4461,8 @@
      "note": "原始资料未提供标准工时，待完善",
      "sourceRaw": "原表未提供工时，待完善",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D040-04",
@@ -4391,7 +4483,8 @@
      "note": "原始资料未提供标准工时，待完善",
      "sourceRaw": "原表未提供工时，待完善",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D040-05",
@@ -4410,7 +4503,8 @@
      "note": "原始资料未提供标准工时，待完善",
      "sourceRaw": "原表未提供工时，待完善",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D040-06",
@@ -4431,7 +4525,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D040-07",
@@ -4452,7 +4547,8 @@
      "note": "原始资料未提供标准工时，待完善",
      "sourceRaw": "原表未提供工时，待完善",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D040-08",
@@ -4474,7 +4570,8 @@
      "note": "原始资料未提供标准工时，待完善",
      "sourceRaw": "原表未提供工时，待完善",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -4559,7 +4656,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D041-02",
@@ -4578,7 +4676,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D041-03",
@@ -4599,7 +4698,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D041-04",
@@ -4622,7 +4722,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -4712,7 +4813,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D042-02",
@@ -4731,7 +4833,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D042-03",
@@ -4752,7 +4855,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D042-04",
@@ -4775,7 +4879,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -4851,7 +4956,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D043-02",
@@ -4870,7 +4976,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D043-03",
@@ -4892,7 +4999,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -4951,7 +5059,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D044-02",
@@ -4972,7 +5081,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5030,7 +5140,8 @@
      "note": "",
      "sourceRaw": "15分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5091,7 +5202,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D046-02",
@@ -5112,7 +5224,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5171,7 +5284,8 @@
      "note": "",
      "sourceRaw": "20分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5256,7 +5370,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D048-02",
@@ -5275,7 +5390,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D048-03",
@@ -5297,7 +5413,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5355,7 +5472,8 @@
      "note": "",
      "sourceRaw": "20分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5413,7 +5531,8 @@
      "note": "",
      "sourceRaw": "15分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5489,7 +5608,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D051-02",
@@ -5508,7 +5628,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D051-03",
@@ -5530,7 +5651,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5604,7 +5726,8 @@
      "note": "",
      "sourceRaw": "20分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5680,7 +5803,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D053-02",
@@ -5699,7 +5823,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D053-03",
@@ -5718,7 +5843,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D053-04",
@@ -5741,7 +5867,8 @@
      "note": "",
      "sourceRaw": "25分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5799,7 +5926,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D054-02",
@@ -5820,7 +5948,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -5888,7 +6017,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D055-02",
@@ -5907,7 +6037,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D055-03",
@@ -5926,7 +6057,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D055-04",
@@ -5949,7 +6081,8 @@
      "note": "",
      "sourceRaw": "35分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6016,7 +6149,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D056-02",
@@ -6035,7 +6169,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D056-03",
@@ -6054,7 +6189,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D056-04",
@@ -6077,7 +6213,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6135,7 +6272,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D057-02",
@@ -6156,7 +6294,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6204,7 +6343,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D058-02",
@@ -6225,7 +6365,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6292,7 +6433,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D059-02",
@@ -6311,7 +6453,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D059-03",
@@ -6332,7 +6475,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D059-04",
@@ -6355,7 +6499,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6431,7 +6576,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D060-02",
@@ -6450,7 +6596,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D060-03",
@@ -6472,7 +6619,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6548,7 +6696,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D061-02",
@@ -6567,7 +6716,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D061-03",
@@ -6588,7 +6738,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D061-04",
@@ -6611,7 +6762,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6687,7 +6839,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D062-02",
@@ -6706,7 +6859,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D062-03",
@@ -6728,7 +6882,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6813,7 +6968,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D063-02",
@@ -6832,7 +6988,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D063-03",
@@ -6853,7 +7010,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D063-04",
@@ -6876,7 +7034,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -6934,7 +7093,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D064-02",
@@ -6955,7 +7115,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7014,7 +7175,8 @@
      "note": "",
      "sourceRaw": "25分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D065-02",
@@ -7033,7 +7195,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D065-03",
@@ -7055,7 +7218,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7122,7 +7286,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D066-02",
@@ -7141,7 +7306,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D066-03",
@@ -7163,7 +7329,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7246,7 +7413,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D067-02",
@@ -7265,7 +7433,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D067-03",
@@ -7286,7 +7455,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D067-04",
@@ -7310,7 +7480,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D067-05",
@@ -7329,7 +7500,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     }
    ],
    "sourceOccurrences": [
@@ -7396,7 +7568,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D068-02",
@@ -7415,7 +7588,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D068-03",
@@ -7437,7 +7611,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7495,7 +7670,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D069-02",
@@ -7516,7 +7692,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7574,7 +7751,8 @@
      "note": "",
      "sourceRaw": "25分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7650,7 +7828,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D071-02",
@@ -7669,7 +7848,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D071-03",
@@ -7691,7 +7871,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7767,7 +7948,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D072-02",
@@ -7786,7 +7968,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D072-03",
@@ -7808,7 +7991,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -7884,7 +8068,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D073-02",
@@ -7905,7 +8090,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D073-03",
@@ -7924,7 +8110,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D073-04",
@@ -7947,7 +8134,8 @@
      "note": "",
      "sourceRaw": "12分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8005,7 +8193,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D074-02",
@@ -8026,7 +8215,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8102,7 +8292,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D075-02",
@@ -8121,7 +8312,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D075-03",
@@ -8143,7 +8335,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8201,7 +8394,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D076-02",
@@ -8222,7 +8416,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8280,7 +8475,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8356,7 +8552,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D078-02",
@@ -8375,7 +8572,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D078-03",
@@ -8397,7 +8595,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8464,7 +8663,8 @@
      "note": "",
      "sourceRaw": "25分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D079-02",
@@ -8485,7 +8685,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8543,7 +8744,8 @@
      "note": "",
      "sourceRaw": "60分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8608,7 +8810,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D081-02",
@@ -8629,7 +8832,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8687,7 +8891,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D082-02",
@@ -8708,7 +8913,8 @@
      "note": "",
      "sourceRaw": "4分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8784,7 +8990,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D083-02",
@@ -8803,7 +9010,8 @@
      "note": "",
      "sourceRaw": "8分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D083-03",
@@ -8825,7 +9033,8 @@
      "note": "",
      "sourceRaw": "6分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -8892,7 +9101,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D084-02",
@@ -8911,7 +9121,8 @@
      "note": "",
      "sourceRaw": "5分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D084-03",
@@ -8930,7 +9141,8 @@
      "note": "",
      "sourceRaw": "10分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": true
     },
     {
      "id": "P-D084-04",
@@ -8953,7 +9165,8 @@
      "note": "",
      "sourceRaw": "40分钟",
      "special": false,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [
@@ -9001,7 +9214,8 @@
      "note": "按计划数量投入大米；人员配置：1人；工时待完善",
      "sourceRaw": "原表未提供单批工时",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D085-02",
@@ -9022,7 +9236,8 @@
      "note": "通过自动化洗米线完成清洗；人员配置：设备自动；工时待完善",
      "sourceRaw": "原表未提供单批工时",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D085-03",
@@ -9043,7 +9258,8 @@
      "note": "检查加水量，确保米均匀铺平；人员配置：1人；工时待完善",
      "sourceRaw": "原表未提供单批工时",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D085-04",
@@ -9064,7 +9280,8 @@
      "note": "前端两人配合抬运饭盘；人员配置：2人；工时待完善",
      "sourceRaw": "原表未提供单批工时",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     },
     {
      "id": "P-D085-05",
@@ -9085,7 +9302,8 @@
      "note": "负责后端翻锅及设备衔接；人员配置：1人；工时待完善",
      "sourceRaw": "原表未提供单批工时",
      "special": true,
-     "active": true
+     "active": true,
+     "earlySauce": false
     }
    ],
    "sourceOccurrences": [],
@@ -10097,17 +10315,17 @@
    "breakStart": "12:00",
    "breakEnd": "12:00",
    "active": true,
-   "note": "早班不安排12:00以后工作"
+   "note": "早班 04:00—12:00，12:00以后不再排班"
   },
   {
    "id": "SH-MID",
-   "name": "中班",
+   "name": "白班",
    "start": "07:00",
    "end": "16:30",
    "breakStart": "12:00",
    "breakEnd": "13:30",
    "active": true,
-   "note": "12:00—13:30休息，不排生产"
+   "note": "白班 07:00—16:30；12:00—13:30午休"
   }
  ],
  "employees": [
@@ -10284,8 +10502,8 @@
   },
   {
    "id": "E007",
-   "code": "M中01",
-   "name": "主荤员工中班01",
+   "code": "M白01",
+   "name": "主荤员工白班01",
    "group": "主荤",
    "shiftId": "SH-MID",
    "skills": [
@@ -10314,8 +10532,8 @@
   },
   {
    "id": "E008",
-   "code": "M中02",
-   "name": "主荤员工中班02",
+   "code": "M白02",
+   "name": "主荤员工白班02",
    "group": "主荤",
    "shiftId": "SH-MID",
    "skills": [
@@ -10344,8 +10562,8 @@
   },
   {
    "id": "E009",
-   "code": "M中03",
-   "name": "主荤员工中班03",
+   "code": "M白03",
+   "name": "主荤员工白班03",
    "group": "主荤",
    "shiftId": "SH-MID",
    "skills": [
@@ -10374,8 +10592,8 @@
   },
   {
    "id": "E010",
-   "code": "M中04",
-   "name": "主荤机动中班04",
+   "code": "M白04",
+   "name": "主荤机动白班04",
    "group": "主荤",
    "shiftId": "SH-MID",
    "skills": [
@@ -10485,8 +10703,8 @@
   },
   {
    "id": "E014",
-   "code": "S中01",
-   "name": "副荤员工中班01",
+   "code": "S白01",
+   "name": "副荤员工白班01",
    "group": "副荤",
    "shiftId": "SH-MID",
    "skills": [
@@ -10515,8 +10733,8 @@
   },
   {
    "id": "E015",
-   "code": "S中02",
-   "name": "副荤员工中班02",
+   "code": "S白02",
+   "name": "副荤员工白班02",
    "group": "副荤",
    "shiftId": "SH-MID",
    "skills": [
@@ -10545,8 +10763,8 @@
   },
   {
    "id": "E016",
-   "code": "S中03",
-   "name": "副荤员工中班03",
+   "code": "S白03",
+   "name": "副荤员工白班03",
    "group": "副荤",
    "shiftId": "SH-MID",
    "skills": [
@@ -10641,8 +10859,8 @@
   },
   {
    "id": "E020",
-   "code": "V中01",
-   "name": "素菜员工中班01",
+   "code": "V白01",
+   "name": "素菜员工白班01",
    "group": "素菜",
    "shiftId": "SH-MID",
    "skills": [
@@ -10663,8 +10881,8 @@
   },
   {
    "id": "E021",
-   "code": "V中02",
-   "name": "素菜员工中班02",
+   "code": "V白02",
+   "name": "素菜员工白班02",
    "group": "素菜",
    "shiftId": "SH-MID",
    "skills": [

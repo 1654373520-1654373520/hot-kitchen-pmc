@@ -13,7 +13,7 @@
     num: v => (v == null || isNaN(Number(v)) ? 0 : Number(v)),
     round: (v, n) => Number(Number(v || 0).toFixed(n == null ? 2 : n))
   };
-  const mealName = (db, id) => { const m = (db.settings.meals || []).find(x => x.id === id || x.name === id); return m ? m.name : (id || ''); };
+  const mealName = (db, id) => { if (id === 'dinner' || id === '晚餐' || id === 'afternoon' || id === '下午生产' || id === '下午') return '晚餐'; if (id === 'lunch' || id === '午餐' || id === 'breakfast' || id === '早餐') return '午餐'; const m = (db.settings.meals || []).find(x => x.id === id || x.name === id); return m ? m.name : (id || ''); };
   const schoolName = (db, id) => { const s = (db.settings.schools || []).find(x => x.id === id || x.name === id); return s ? s.name : (id || ''); };
   const lineName = (db, id) => { const l = (db.settings.lines || []).find(x => x.id === id || x.name === id); return l ? l.name : (id || ''); };
   const groupName = (db, id) => { const g = (db.settings.groups || []).find(x => x.id === id || x.name === id); return g ? g.name : (id || ''); };
@@ -122,9 +122,9 @@
   function workorderBlocks(db, date, employeeList) {
     const blocks = [];
     employeeList.forEach(emp => {
-      const tasks = (db.tasks || []).filter(t => t.date === date && t.employeeId === emp.id).sort((a, b) => (a.startMin || 9999) - (b.startMin || 9999));
-      const shift = (db.shifts || []).find(s => s.id === emp.shiftId) || {};
-      blocks.push({ emp, tasks, shift });
+      const rawTasks = (db.tasks || []).filter(t => t.date === date && t.employeeId === emp.id).sort((a, b) => (a.startMin || 9999) - (b.startMin || 9999));
+      const shift = (db.shifts || []).find(s => s.id === emp.shiftId || s.name === emp.shiftId) || (db.shifts || []).find(s => /中班|白班/.test(String(emp.shiftId)) && s.id === 'SH-MID') || {};
+      blocks.push({ emp, tasks: S.mergeTasks(rawTasks), rawTasks, shift });
     });
     return blocks;
   }
@@ -148,16 +148,19 @@
       aoa.push(['时间', '设备/岗位', '菜品', '工序', '批次', '处理重量', '计划份数', '前置任务', '备注']); r++;
       if (!b.tasks.length) { aoa.push(['—', '—', '本日无已排任务', '—', '—', '—', '—', '—', '请向班长确认']); r++; }
       b.tasks.forEach(t => {
-        const weight = t.unit === '盘/架' ? (t.displayWeight || '') : (t.batchWeight != null ? t.batchWeight + ' kg' : '—');
-        aoa.push([(t.start || '待排') + '—' + (t.end || ''), t.equipmentCode || '辅助台', t.dishName, t.stepName, '第' + t.batchNo + '/' + t.totalBatches + '批', weight, t.qty || '', depsText(db, t), t.note || (t.late ? '超截止 ' + t.deadline : '')]);
+        aoa.push([t.timeText, t.equipmentCode || '辅助台', t.dishName, t.stepName, t.batchLabel + '（第' + t.batchNosText + '批）', t.weightText, t.qty || '', depsText(db, t), t.note || (t.late ? '超截止' : '')]);
         r++;
       });
-      aoa.push(['合计', b.tasks.length + ' 项任务', '', '', '', b.tasks.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0) + ' 分钟', '', '', '员工签字：________']); r++;
+      aoa.push(['合计', b.tasks.length + ' 行 / 原始 ' + b.rawTasks.length + ' 批', '', '', '', b.rawTasks.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0) + ' 分钟', '', '', '员工签字：________']); r++;
       aoa.push([]); r++;
       if (bi < blocks.length - 1) breaks.push(r - 1);
       r++;
     });
     sheet(wb, '员工工单', aoa, { cols: [16, 13, 20, 17, 10, 13, 9, 24, 22], merges, breaks, rows: [{ hpt: 28 }], landscape: false });
+    // 后台批次明细保留在第二张表，便于追溯；打印页只使用上面的合并工单。
+    const detail = [['日期', '员工', '工号', '班组', '班次', '设备', '菜品', '工序', '批次', '开始', '结束', '处理重量', '计划份数', '状态']];
+    blocks.forEach(b => b.rawTasks.forEach(t => detail.push([date, b.emp.name, b.emp.code, b.emp.group, b.shift.name || '', t.equipmentCode || '辅助台', t.dishName, t.stepName, t.batchNo + '/' + t.totalBatches, t.start, t.end, t.batchWeight == null ? (t.displayWeight || '') : t.batchWeight, t.qty, t.status])));
+    sheet(wb, '批次明细', detail, { cols: [11, 12, 9, 8, 8, 10, 18, 16, 9, 8, 8, 12, 9, 9], landscape: true });
     exportBook(wb, '员工工单', '员工工单_' + date);
     return wb;
   }
@@ -175,9 +178,9 @@
       blocks.forEach((b, bi) => {
         aoa.push(['班组员工工单 · ' + g + '　' + date + '　' + (b.emp.name) + '（' + (b.shift.name || '') + '）']); r++;
         aoa.push(['时间', '设备', '菜品', '工序', '批次', '重量', '份数', '备注']); r++;
-        b.tasks.forEach(t => { aoa.push([(t.start || '待排') + '—' + (t.end || ''), t.equipmentCode || '辅助台', t.dishName, t.stepName, '第' + t.batchNo + '/' + t.totalBatches, t.unit === '盘/架' ? (t.displayWeight || '') : (t.batchWeight != null ? t.batchWeight + 'kg' : '—'), t.qty || '', t.note || '']); r++; });
+        b.tasks.forEach(t => { aoa.push([t.timeText, t.equipmentCode || '辅助台', t.dishName, t.stepName, t.batchLabel, t.weightText, t.qty || '', t.note || '']); r++; });
         if (!b.tasks.length) { aoa.push(['—', '—', '无已排任务', '—', '—', '—', '—', '—']); r++; }
-        aoa.push(['合计', b.tasks.length + '项', b.tasks.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0) + '分钟', '', '', '', '', '']); r++;
+        aoa.push(['合计', b.tasks.length + '行 / 原始 ' + b.rawTasks.length + '批', b.rawTasks.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0) + '分钟', '', '', '', '', '']); r++;
         aoa.push([]); r++;
         if (bi < blocks.length - 1) breaks.push(r - 1);
         r++;
@@ -197,13 +200,13 @@
     if (params.type) eqs = eqs.filter(e => e.type === params.type);
     const wb = global.XLSX.utils.book_new();
     const aoa = titleBlock('中央厨房热厨设备任务单', '日期：' + date + '　（计划任务；单位：分钟/公斤）');
-    aoa.push(['设备编号', '设备名称', '类型', '开始', '结束', '时长(分)', '员工', '菜品', '工序', '批次', '处理重量(kg)', '状态']);
+    aoa.push(['设备编号', '设备名称', '类型', '时间段', '时长(分)', '员工', '菜品', '工序', '批次', '总重量', '状态']);
     eqs.forEach(e => {
-      const tasks = (db.tasks || []).filter(t => t.date === date && t.equipmentId === e.id).sort((a, b) => (a.startMin || 9999) - (b.startMin || 9999));
-      if (!tasks.length) { aoa.push([e.code, e.name, e.type, '', '', 0, '', '无任务', '', '', '', e.status]); return; }
-      tasks.forEach(t => aoa.push([e.code, e.name, e.type, t.start || '待排', t.end || '', t.startMin != null ? (t.endMin - t.startMin) : '', t.employeeName || '', t.dishName, t.stepName, '第' + t.batchNo + '/' + t.totalBatches, t.batchWeight == null ? (t.displayWeight || '') : t.batchWeight, t.status]));
+      const raw = (db.tasks || []).filter(t => t.date === date && t.equipmentId === e.id).sort((a, b) => (a.startMin || 9999) - (b.startMin || 9999));
+      if (!raw.length) { aoa.push([e.code, e.name, e.type, '', 0, '', '无任务', '', '', '', e.status]); return; }
+      S.mergeTasks(raw).forEach(t => aoa.push([e.code, e.name, e.type, t.timeText, t.rawTasks.reduce((a, x) => a + (x.endMin - x.startMin || 0), 0), t.employeeName || '', t.dishName, t.stepName, t.batchLabel, t.weightText, t.status]));
     });
-    sheet(wb, '设备任务单', aoa, { cols: [10, 12, 8, 8, 8, 8, 12, 18, 14, 9, 13, 9], landscape: true });
+    sheet(wb, '设备任务单', aoa, { cols: [10, 12, 8, 18, 9, 12, 18, 14, 9, 12, 9], landscape: true });
     exportBook(wb, '设备任务单', '设备任务单_' + date);
     return wb;
   }
@@ -455,7 +458,7 @@
     sheet(wb, '工艺', [['菜品名称', '工序顺序', '工序名称', '工序类型', '标准工时分钟', '单批人数', '前置工序', '备注'], ['示例菜名', '1', '肉类焯水', '焯水', 8, 1, '', '']], { cols: [20, 8, 18, 10, 12, 9, 18, 22] });
     sheet(wb, '员工', [['工号', '姓名', '班组', '班次', '机动人员', '技能工序', '设备类型', '备注'], ['E001', '张三', '主荤', '早班', '是', '焯水、滑油、炒制、炸制', 'M、F', '']], { cols: [9, 10, 9, 9, 9, 30, 12, 20] });
     sheet(wb, '设备', [['设备编号', '设备名称', '类型', '容量kg', '状态', '允许工序', '每柜蒸架数', '备注'], ['M01', '主荤锅01', 'M', 25, '可用', '焯水、滑油、炒制、炸制', '', '']], { cols: [10, 14, 7, 8, 8, 30, 11, 20] });
-    sheet(wb, '日计划', [['日期', '餐次', '学校', '线路', '菜品名称', '计划份数', '备注'], [U.today(), '午餐', '小学', 'A餐', '示例菜名', 1000, '']], { cols: [12, 9, 9, 9, 20, 10, 20] });
+    sheet(wb, '日计划', [['日期', '餐次', '学校', '菜品名称', '计划份数', '备注'], [U.today(), '午餐', '小学', '示例菜名', 1000, '']], { cols: [12, 9, 9, 20, 10, 20] });
     exportBook(wb, '导入模板', '热厨PMC导入模板');
     return wb;
   }

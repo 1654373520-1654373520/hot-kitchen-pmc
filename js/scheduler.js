@@ -28,30 +28,35 @@
     return schools.find(s => s.id === item.school || s.name === item.school) || { id: item.school, name: item.school || '其他', deadline: db.settings.middleDeadline || '11:30' };
   }
   function mealOf(db, item) {
+    const raw = item && item.meal;
+    // 第三轮：只承认午餐/晚餐。历史“下午生产”视为晚餐，“早餐”视为午餐。
+    if (raw === 'dinner' || raw === '晚餐' || raw === 'afternoon' || raw === '下午生产' || raw === '下午') return { id: 'dinner', name: '晚餐' };
+    if (raw === 'lunch' || raw === '午餐' || raw === 'breakfast' || raw === '早餐') return { id: 'lunch', name: '午餐' };
     const meals = (db.settings && db.settings.meals) || [];
-    const found = meals.find(m => m.id === item.meal || m.name === item.meal);
-    return found || { id: item.meal || 'lunch', name: item.meal || '午餐' };
+    const found = meals.find(m => m.id === raw || m.name === raw);
+    return found || { id: 'lunch', name: '午餐' };
   }
   function deadlineFor(db, item) {
     const school = schoolOf(db, item);
     const meal = mealOf(db, item);
-    let t;
-    if (meal.id === 'lunch' || meal.name === '午餐') t = hhmm(school.deadline || db.settings.primaryDeadline || '11:30');
-    else if (meal.id === 'breakfast' || meal.name === '早餐') t = hhmm(db.settings.breakfastDeadline || '06:30');
-    else t = hhmm(db.settings.afternoonEnd || '16:30');
+    let t = meal.id === 'dinner' ? hhmm(db.settings.dinnerDeadline || db.settings.afternoonEnd || '16:30') : hhmm(school.deadline || db.settings.primaryDeadline || '11:30');
     if (item.requiredFinish) t = Math.min(t, hhmm(item.requiredFinish));
     if (item.requiredFinishMin != null) t = Math.min(t, Number(item.requiredFinishMin));
     return t;
   }
   function timeWindow(db, item) {
     const meal = mealOf(db, item);
-    if (meal.id === 'dinner' || meal.name === '晚餐' || meal.id === 'afternoon' || meal.name === '下午生产' || meal.name === '下午') {
-      return { start: hhmm(db.settings.afternoonStart || '13:30'), end: hhmm(db.settings.afternoonEnd || '16:30'), type: 'afternoon' };
-    }
-    if (meal.id === 'breakfast' || meal.name === '早餐') return { start: hhmm(db.settings.prepStart || '04:00'), end: hhmm(db.settings.breakfastDeadline || '06:30'), type: 'breakfast' };
+    if (meal.id === 'dinner') return { start: hhmm(db.settings.afternoonStart || '13:30'), end: hhmm(db.settings.dinnerDeadline || db.settings.afternoonEnd || '16:30'), type: 'dinner' };
     return { start: hhmm(db.settings.prepStart || '04:00'), end: hhmm(db.settings.breakStart || '12:00'), type: 'lunch' };
   }
-  function shiftFor(db, emp) { return (db.shifts || []).find(s => s.id === emp.shiftId) || (db.shifts || [])[0]; }
+  function shiftFor(db, emp) {
+    const list = db.shifts || [];
+    const raw = emp && emp.shiftId;
+    let sh = list.find(s => s.id === raw || s.name === raw);
+    if (!sh && /中班|白班/.test(String(raw || ''))) sh = list.find(s => s.id === 'SH-MID' || s.name === '白班');
+    if (!sh && /早班/.test(String(raw || ''))) sh = list.find(s => s.id === 'SH-EARLY' || s.name === '早班');
+    return sh || null;
+  }
   function shiftRange(db, emp) {
     const sh = shiftFor(db, emp);
     if (!sh) return null;
@@ -88,6 +93,28 @@
     });
     if (missing.length) return { weightKg: null, gramsPerServing: null, names, missing, status: 'missing_gram' };
     return { weightKg: Number(((total * qty) / 1000).toFixed(3)), gramsPerServing: total, names, missing: [], status: 'ok' };
+  }
+
+  function earlyFlags(db, dish, step, meal) {
+    const lunch = meal.id === 'lunch';
+    const names = inputNames(db, dish, step);
+    const meatInput = names.some(n => ingredientKind(db, n) === 'meat');
+    const steamPrep = dish.name === '蒸水蛋' && ['蛋液准备', '调制蛋液', '装盘', '上架'].includes(step.name);
+    let early = false;
+    if (lunch) {
+      if (steamPrep) early = true;
+      else if (step.operation === '焯水' && meatInput && !/(素菜|蔬菜|配菜)/.test(step.name || '')) early = true;
+      else if (step.operation === '滑油' && meatInput) early = true;
+      else if (step.operation === '炒制' && meatInput && /肉类|肉片|肉丝|肉丁|肉沫|猪肉|鸡肉|鸭肉|牛肉|鱼|猪手|排骨/.test(step.name || '') && !/混合|番茄/.test(step.name || '')) early = true;
+      else if (step.operation === '炸制' && !/第二次|复炸/.test(step.name || '')) early = true;
+    }
+    const dinnerSauce = !lunch && step.earlySauce === true;
+    return {
+      earlyEligible: early,
+      earlySauce: dinnerSauce,
+      windowStart: lunch ? (early ? 240 : 420) : (dinnerSauce ? 600 : 810),
+      windowEnd: lunch ? 720 : 990
+    };
   }
 
   function steamInfo(db, dish, qty) {
@@ -232,10 +259,12 @@
               dishId: dish.id, dishName: dish.name, group: dish.group, category: dish.category,
               stepId: step.id, stepName: '蒸制', operation: '蒸制', phase: 'cook',
               batchNo: c, totalBatches: info.cabinets, batchWeight: null, weightKg: null, unit: '盘/架',
-              displayWeight: racksThis + '架 / ' + traysThis + '盘', qty: item.quantity,
+              racks: racksThis, trays: traysThis, cabinetCount: info.cabinets, displayWeight: racksThis + '架 / ' + traysThis + '盘', qty: item.quantity,
               equipmentType: 'Z', equipmentTypes: ['Z'], people: 1, employeeGroup: dish.group === '蒸制' ? '主荤' : dish.group,
               durationMin: info.steamMinutes, deadlineMin: deadline, deadline: minToStr(deadline),
-              earlyMin: 420, notBefore: 420, depStepIds: (step.dependsOn || []).slice(),
+              mealType: meal.id, windowStart: meal.id === 'lunch' ? 420 : 810, windowEnd: meal.id === 'lunch' ? 720 : 990,
+              earlyMin: meal.id === 'lunch' ? 420 : 810, earlyEligible: false, earlySauce: false,
+              notBefore: meal.id === 'lunch' ? 420 : 810, depStepIds: (step.dependsOn || []).slice(),
               steamEgg: true, steamInfo: info, note: '蒸蛋：' + info.trays + '盘 / ' + info.racks + '架 / ' + info.cabinets + '柜；' + info.steamMinutes + '分钟从上汽后计算',
               status: '未开始'
             };
@@ -273,6 +302,7 @@
           }
           if (et === 'V') etypes.length = 0, etypes.push('V');
           const people = Math.max(1, Number(step.peoplePerBatch || 1));
+          const flags = earlyFlags(db, dish, step, meal);
           const task = {
             id: uid('T'), temp: true, planItemId: item.id, date: date, meal: meal.id, mealName: meal.name,
             school: school.id || school.name, schoolName: school.name, line: item.line, lineName: item.lineName || item.line,
@@ -282,8 +312,9 @@
             unit: 'kg', qty: item.quantity, equipmentType: et, equipmentTypes: etypes,
             people: people, employeeGroup: et === 'Z' ? '主荤' : (et === 'F' ? '机动' : (dish.group === '蒸制' ? '主荤' : dish.group)),
             durationMin: Number(step.durationMin), deadlineMin: deadline, deadline: minToStr(deadline),
-            earlyMin: (step.phase === 'vegprep' && dish.group === '素菜') ? 420 : (step.phase === 'vegprep' ? 360 : null),
-            notBefore: (dish.name === '蒸水蛋' && step.operation === '蒸制') ? 420 : null,
+            mealType: meal.id, windowStart: flags.windowStart, windowEnd: flags.windowEnd,
+            earlyMin: flags.windowStart, earlyEligible: flags.earlyEligible, earlySauce: flags.earlySauce,
+            notBefore: (dish.name === '蒸水蛋' && step.operation === '蒸制') ? (meal.id === 'lunch' ? 420 : 810) : (meal.id === 'dinner' ? flags.windowStart : null),
             depStepIds: (step.dependsOn || []).slice(), note: step.note || '', status: '未开始'
           };
           drafts.push(task); summary.newTasks++;
@@ -346,10 +377,13 @@
     function globalAllowed(t, start) {
       const w = itemWindow[t.planItemId]; const end = start + t.durationMin;
       if (!w) return false;
-      if (start < w.start || end > w.end) return false;
+      const ws = t.windowStart != null ? t.windowStart : w.start;
+      const we = t.windowEnd != null ? t.windowEnd : w.end;
+      if (start < ws || end > we) return false;
       if (t.notBefore && start < t.notBefore) return false;
-      if (t.earlyMin && start < t.earlyMin) return false;
-      if (w.type === 'lunch' && t.phase === 'cook' && start < 420) return false;
+      if (start < 420 && !t.earlyEligible) return false;
+      if (t.mealType === 'dinner' && !t.earlySauce && start < 810) return false;
+      if (t.earlySauce && start < 600) return false;
       if (overlaps(start, end, breakStart, breakEnd)) return false;
       return true;
     }
@@ -385,15 +419,29 @@
       if (cross.length) return cross.sort((a, b) => empLoad[a.id] - empLoad[b.id]);
       return list.sort((a, b) => empLoad[a.id] - empLoad[b.id]);
     }
+    function employeeReason(t, eqType) {
+      const type = eqType || t.equipmentType || null;
+      const skilled = employees.filter(e => hasSkill(e, t.operation) && hasEq(e, type));
+      if (!skilled.length) return '没有具备“' + t.operation + '”技能且可操作该设备的员工';
+      const ww = itemWindow[t.planItemId];
+      const lo = t.windowStart != null ? t.windowStart : (ww ? ww.start : 240);
+      const hi = t.windowEnd != null ? t.windowEnd : (ww ? ww.end : 720);
+      const inTime = skilled.filter(e => { const sr = shiftRange(db, e); return sr && sr.end > lo && sr.start < hi; });
+      if (!inTime.length) return '当前时段没有“' + (t.employeeGroup || '对应班组') + '”员工在岗（早班04:00—12:00，白班07:00—16:30）';
+      return '具备技能的员工均已被其他任务占用，或在班次内没有连续空档';
+    }
+
     function startSet(t, earliest, latestEnd) {
       const s = new Set();
       const add = (v) => { if (v != null && v >= earliest && v + t.durationMin <= latestEnd) s.add(Math.round(v)); };
       add(earliest);
       const w = itemWindow[t.planItemId];
       if (w) { add(w.start); add(w.end - t.durationMin); }
+      add(t.windowStart != null ? t.windowStart : (w ? w.start : 240));
+      add((t.windowEnd != null ? t.windowEnd : (w ? w.end : 720)) - t.durationMin);
       if (t.notBefore) add(t.notBefore);
       if (t.earlyMin) add(t.earlyMin);
-      add(420); add(breakEnd); add(720);
+      add(420); add(600); add(breakEnd); add(720); add(810);
       eqCandidates(t).forEach(e => { if (e) (eqBusy[e.id] || []).forEach(iv => add(iv[1])); });
       empCandidates(t, null).forEach(e => { (empBusy[e.id] || []).forEach(iv => add(iv[1])); const sr = shiftRange(db, e); if (sr) { add(sr.start); add(sr.end - t.durationMin); if (sr.breakEnd != null) add(sr.breakEnd); } });
       (t.equipmentTypes || []).forEach(et => empCandidates(t, et).forEach(e => { (empBusy[e.id] || []).forEach(iv => add(iv[1])); const sr = shiftRange(db, e); if (sr) { add(sr.start); add(sr.end - t.durationMin); if (sr.breakEnd != null) add(sr.breakEnd); } }));
@@ -414,8 +462,8 @@
       }
       const srDep = (t.depTasks || []).reduce((m, d) => Math.max(m, d.endMin || 0), 0);
       const w = itemWindow[t.planItemId];
-      let earliest = Math.max(w ? w.start : 240, t.earlyMin || 0, t.notBefore || 0, srDep, t.phase === 'cook' && w && w.type === 'lunch' ? 420 : 0);
-      const latestEnd = w ? w.end : 720;
+      let earliest = Math.max(t.windowStart != null ? t.windowStart : (w ? w.start : 240), t.earlyMin || 0, t.notBefore || 0, srDep);
+      const latestEnd = t.windowEnd != null ? t.windowEnd : (w ? w.end : 720);
       const eqs = eqCandidates(t);
       if (t.equipmentType && !eqs.length) {
         t.unscheduledReason = '无具备“' + t.operation + '”能力的' + eqTypeLabel(t.equipmentType) + '，或设备已停用';
@@ -458,7 +506,7 @@
         if (chosen) break;
       }
       if (!chosen) {
-        t.unscheduledReason = '在 ' + minToStr(w ? w.start : 240) + '—' + minToStr(latestEnd) + ' 内找不到同时满足设备、人员、班次、依赖和休息时间的连续空档';
+        t.unscheduledReason = employeeReason(t, t.equipmentType) + '；可排窗口 ' + minToStr(t.windowStart != null ? t.windowStart : (w ? w.start : 240)) + '—' + minToStr(latestEnd);
         t.status = '待排程'; t.startMin = t.endMin = null; scheduledTasks.push(t); scheduleFail++; return;
       }
       t.startMin = chosen.start; t.endMin = chosen.end; t.start = minToStr(chosen.start); t.end = minToStr(chosen.end);
@@ -550,8 +598,10 @@
         const eq = (db.equipment || []).find(x => x.id === t.equipmentId);
         if (eq && Number(eq.capacityKg || 25) < Number(t.batchWeight)) conflicts.push({ code: 'CAPACITY', title: '超过设备单批容量', detail: (eq.code) + ' 容量 ' + eq.capacityKg + 'kg，任务 ' + t.batchWeight + 'kg', taskId: t.id });
       }
-      if (t.phase === 'cook' && t.meal === 'lunch' && s < 420) conflicts.push({ code: 'BEFORE_7', title: '07:00 前开始出餐工序', detail: t.dishName + ' / ' + t.stepName + ' 在 ' + minToStr(s) + ' 开始', taskId: t.id });
+      if (s < 420 && t.earlyEligible === false) conflicts.push({ code: 'BEFORE_7', title: '04:00—07:00不允许该工序', detail: t.dishName + ' / ' + t.stepName + ' 在 ' + minToStr(s) + ' 开始', taskId: t.id });
       if (t.steamEgg && s < 420) conflicts.push({ code: 'STEAM_BEFORE_7', title: '蒸蛋07:00前蒸制', detail: t.dishName + ' 在 ' + minToStr(s) + ' 蒸制', taskId: t.id });
+      if (t.mealType === 'dinner' && !t.earlySauce && s < 810) conflicts.push({ code: 'DINNER_BEFORE_1330', title: '晚餐正常工序早于13:30', detail: t.dishName + ' / ' + t.stepName + ' 在 ' + minToStr(s) + ' 开始', taskId: t.id });
+      if (t.mealType === 'dinner' && t.earlySauce && s < 600) conflicts.push({ code: 'SAUCE_BEFORE_1000', title: '晚餐酱料早于10:00', detail: t.dishName + ' / ' + t.stepName + ' 在 ' + minToStr(s) + ' 开始', taskId: t.id });
       const eq = t.equipmentId ? (db.equipment || []).find(x => x.id === t.equipmentId) : null;
       if (eq && eq.type === 'V' && t.group !== '素菜') conflicts.push({ code: 'V_MISUSE', title: '素菜锅被安排非素菜', detail: eq.code + '：' + t.dishName, taskId: t.id });
       if (eq && eq.type === 'F' && t.operation !== '焯水') conflicts.push({ code: 'F_MISUSE', title: '灵活锅被安排非焯水工序', detail: eq.code + '：' + t.operation, taskId: t.id });
@@ -587,6 +637,55 @@
     if (filters.line) plans = plans.filter(p => p.line === filters.line || p.lineName === filters.line);
     const r = bomDemandForPlans(db, plans);
     return Object.assign({ plans, planCount: plans.length }, r);
+  }
+
+  /* 前台工单合并：后台任务不变，仅生成展示用汇总行。
+     合并键包含日期/员工/班次/班组/设备/菜品/工序/工时，避免不同工艺被合并。
+     同一键允许中间有空档，timeText 会保留真实时间段，不把空档伪装成连续工作。 */
+  function mergeTasks(tasks) {
+    const groups = new Map();
+    (tasks || []).filter(t => t && t.startMin != null).forEach(t => {
+      const key = [t.date, t.planItemId || '', t.employeeId || '', t.shiftId || '', t.group || '', t.equipmentId || t.equipmentCode || '', t.dishId || '', t.stepId || '', t.operation || '', t.durationMin || 0, t.equipmentType || ''].join('|');
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(t);
+    });
+    return Array.from(groups.values()).map(rows => {
+      rows.sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+      const first = rows[0];
+      const segments = [];
+      rows.forEach(t => {
+        const last = segments[segments.length - 1];
+        if (last && t.startMin <= last.end) last.end = Math.max(last.end, t.endMin);
+        else segments.push({ start: t.startMin, end: t.endMin });
+      });
+      const batchNos = Array.from(new Set(rows.map(t => t.batchNo))).sort((a, b) => a - b);
+      let batchNosText = '';
+      if (batchNos.length) {
+        let ranges = []; let s = batchNos[0], prev = batchNos[0];
+        for (let i = 1; i < batchNos.length; i++) { if (batchNos[i] === prev + 1) prev = batchNos[i]; else { ranges.push(s === prev ? String(s) : s + '-' + prev); s = prev = batchNos[i]; } }
+        ranges.push(s === prev ? String(s) : s + '-' + prev);
+        batchNosText = ranges.join(',');
+      }
+      const totalWeight = rows.reduce((a, t) => a + (t.unit !== '盘/架' && t.batchWeight != null ? Number(t.batchWeight) : 0), 0);
+      const racks = rows.reduce((a, t) => a + Number(t.racks || 0), 0);
+      const trays = rows.reduce((a, t) => a + Number(t.trays || 0), 0);
+      let weightText;
+      if (first.unit === '盘/架') weightText = (racks || trays) ? (racks + '架 / ' + trays + '盘') : rows.map(t => t.displayWeight).filter(Boolean).join('；');
+      else weightText = (Math.round(totalWeight * 10) / 10) + 'kg';
+      const timeText = segments.map(x => minToStr(x.start) + '—' + minToStr(x.end)).join('；');
+      const late = rows.some(t => t.late);
+      const status = rows.every(t => t.status === first.status) ? first.status : '进行中';
+      const depIds = Array.from(new Set(rows.flatMap(t => t.depTaskIds || [])));
+      return Object.assign({}, first, {
+        id: 'M-' + first.id, merged: true, rawTasks: rows, rawTaskIds: rows.map(t => t.id), count: rows.length,
+        batchCount: rows.length, batchNos, batchNosText, batchLabel: rows.length + '批',
+        timeText, segments, startMin: rows[0].startMin, endMin: rows[rows.length - 1].endMin,
+        start: minToStr(rows[0].startMin), end: minToStr(rows[rows.length - 1].endMin),
+        totalWeight: Math.round(totalWeight * 10) / 10, weightText, qty: first.qty,
+        depTaskIds: depIds, depText: '', late, status,
+        note: Array.from(new Set(rows.map(t => t.note).filter(Boolean))).join('；')
+      });
+    }).sort((a, b) => a.startMin - b.startMin || String(a.employeeName).localeCompare(String(b.employeeName)) || String(a.equipmentCode).localeCompare(String(b.equipmentCode)));
   }
 
   function apply(db, result, meta) {
@@ -634,7 +733,7 @@
   global.PMC = global.PMC || {};
   global.PMC.scheduler = {
     build, apply, validateTasks, bomDemand, bomDemandForPlans, steamInfo, batchPlan, stepWeight,
-    inputNames, minToStr, hhmm, deadlineFor, timeWindow, getTasksForDate, schoolOf, mealOf, shiftFor,
+    inputNames, minToStr, hhmm, deadlineFor, timeWindow, getTasksForDate, schoolOf, mealOf, shiftFor, mergeTasks, earlyFlags,
     STATUS_LOCKED, AUX_OPS, equipmentAvailable
   };
 })(window);

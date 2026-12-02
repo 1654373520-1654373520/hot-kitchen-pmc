@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const KEY = 'pmc_hotkitchen_db_v1';
-  const SCHEMA = 3;
+  const SCHEMA = 4;
   const seed = global.PMC_SEED;
   if (!seed) throw new Error('缺少 js/seed.js 种子数据');
 
@@ -48,6 +48,15 @@
     db.settings.batchKg = Number(db.settings.batchKg || 25);
     if (!db.settings.steam) db.settings.steam = clone(seed.settings.steam);
     if (!Array.isArray(db.settings.meals)) db.settings.meals = clone(seed.settings.meals);
+    // 第三轮：只保留午餐/晚餐；历史“下午生产/早餐”映射为晚餐/午餐，保障旧数据可读。
+    const mealLegacy = { afternoon: 'dinner', '下午生产': 'dinner', '下午': 'dinner', breakfast: 'lunch', '早餐': 'lunch' };
+    db.plans.forEach(p => {
+      if (mealLegacy[p.meal]) { if (!p.legacyMeal) p.legacyMeal = p.meal; p.meal = mealLegacy[p.meal]; }
+    });
+    db.tasks.forEach(t => {
+      if (mealLegacy[t.meal]) { if (!t.legacyMeal) t.legacyMeal = t.meal; t.meal = mealLegacy[t.meal]; }
+    });
+    db.settings.meals = [{ id: 'lunch', name: '午餐', active: true }, { id: 'dinner', name: '晚餐', active: true }];
     if (!Array.isArray(db.settings.schools)) db.settings.schools = clone(seed.settings.schools);
     if (!Array.isArray(db.settings.lines)) db.settings.lines = clone(seed.settings.lines);
     if (!Array.isArray(db.settings.groups)) db.settings.groups = clone(seed.settings.groups);
@@ -60,7 +69,7 @@
       d.processVersion = Number(d.processVersion || 1);
       if (!d.status) d.status = d.outOfScope ? '不纳入排程' : '可用';
       d.bom.forEach((b, i) => { if (!b.id) b.id = 'B-' + d.id + '-' + pad(i + 1); if (!b.ingredientId) { const ing = db.ingredients.find(x => x.name === b.ingredientName); if (ing) b.ingredientId = ing.id; } });
-      d.steps.forEach((s, i) => { if (!s.id) s.id = 'P-' + d.id + '-' + pad(i + 1); if (s.durationMin === undefined) s.durationMin = null; if (!Array.isArray(s.dependsOn)) s.dependsOn = []; });
+      d.steps.forEach((s, i) => { if (!s.id) s.id = 'P-' + d.id + '-' + pad(i + 1); if (s.durationMin === undefined) s.durationMin = null; if (!Array.isArray(s.dependsOn)) s.dependsOn = []; if (s.earlySauce === undefined) s.earlySauce = !!(s.operation === '煮汁' && /汁/.test(s.name || '')); });
     });
     db.equipment.forEach(e => {
       if (e.active === undefined) e.active = e.status !== '停用';
@@ -72,16 +81,39 @@
       if (db.settings.steam.shelvesPerCabinet == null && z.shelvesPerCabinet != null) db.settings.steam.shelvesPerCabinet = z.shelvesPerCabinet;
       if (db.settings.steam.shelvesPerCabinet != null && z.shelvesPerCabinet == null) z.shelvesPerCabinet = db.settings.steam.shelvesPerCabinet;
     }
+    // 第三轮：统一早班/白班，清除“中班/夜班”旧称呼；不产生夜班员工。
+    db.shifts.forEach(s => {
+      if (s.id === 'SH-MID' || s.name === '中班') { s.name = '白班'; s.start = '07:00'; s.end = '16:30'; s.breakStart = '12:00'; s.breakEnd = '13:30'; s.note = '白班 07:00—16:30；12:00—13:30午休'; }
+      if (s.id === 'SH-EARLY' || s.name === '早班') { s.name = '早班'; s.note = '早班 04:00—12:00，12:00以后不再排班'; }
+    });
+    // 不保留夜班；若旧数据存在夜班，员工归入白班，避免把晚餐误判为夜班。
+    const nightIds = db.shifts.filter(s => /夜班|晚班/.test(s.name || '')).map(s => s.id);
+    if (nightIds.length) {
+      db.shifts = db.shifts.filter(s => !nightIds.includes(s.id));
+      db.employees.forEach(e => { if (nightIds.includes(e.shiftId)) e.shiftId = db.shifts.some(s => s.id === 'SH-MID') ? 'SH-MID' : (db.shifts[0] && db.shifts[0].id); });
+    }
+    const shiftByName = {};
+    db.shifts.forEach(s => { shiftByName[s.name] = s.id; shiftByName[s.id] = s.id; });
     db.employees.forEach(e => {
       if (!Array.isArray(e.skills)) e.skills = [];
       if (!Array.isArray(e.equipmentTypes)) e.equipmentTypes = [];
       if (e.active === undefined) e.active = true;
+      if (!db.shifts.some(s => s.id === e.shiftId)) {
+        const mapped = shiftByName[e.shiftId];
+        if (mapped) e.shiftId = mapped;
+        else if (/中班|白班/.test(String(e.shiftId || ''))) e.shiftId = db.shifts.some(s => s.id === 'SH-MID') ? 'SH-MID' : (db.shifts[0] && db.shifts[0].id);
+        else if (/早班/.test(String(e.shiftId || ''))) e.shiftId = db.shifts.some(s => s.id === 'SH-EARLY') ? 'SH-EARLY' : (db.shifts[0] && db.shifts[0].id);
+        else e.shiftId = undefined;
+      }
+      if (!e.shiftId && db.shifts.length) e.shiftId = db.shifts[Math.min(1, db.shifts.length - 1)].id;
+      if (/中班/.test(e.name || '')) { e.name = e.name.replace(/中班/g, '白班'); if (/中/.test(e.code || '')) e.code = e.code.replace(/中/g, '白'); }
     });
     db.plans.forEach(p => { if (!p.status) p.status = '草稿'; if (p.quantity == null) p.quantity = 0; });
     db.tasks.forEach(t => { if (!t.status) t.status = '未开始'; });
-    if (db.schema < 3) {
-      db.schema = 3;
+    if (db.schema < 4) {
+      db.schema = 4;
       db.meta.migratedAt = nowISO();
+      db.meta.migrationNote = '第三轮：午餐/晚餐、早班/白班、提前酱料标记';
     }
     db.meta.updatedAt = db.meta.updatedAt || nowISO();
     return db;

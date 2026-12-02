@@ -99,11 +99,11 @@
   function shiftOptions(selected, all) {
     return (all ? '<option value="">全部班次</option>' : '') + options(DB.shifts || [], selected);
   }
-  function mealName(id) { const m = (DB.settings.meals || []).find(x => x.id === id || x.name === id); return m ? m.name : (id || ''); }
+  function mealName(id) { if (id === 'dinner' || id === '晚餐' || id === 'afternoon' || id === '下午生产' || id === '下午') return '晚餐'; if (id === 'lunch' || id === '午餐' || id === 'breakfast' || id === '早餐') return '午餐'; const m = (DB.settings.meals || []).find(x => x.id === id || x.name === id); return m ? m.name : (id || ''); }
   function schoolName(id) { const s = (DB.settings.schools || []).find(x => x.id === id || x.name === id); return s ? s.name : (id || ''); }
   function lineName(id) { const l = (DB.settings.lines || []).find(x => x.id === id || x.name === id); return l ? l.name : (id || ''); }
   function groupName(id) { const g = (DB.settings.groups || []).find(x => x.id === id || x.name === id); return g ? g.name : (id || ''); }
-  function shiftName(id) { const s = (DB.shifts || []).find(x => x.id === id); return s ? s.name : (id || ''); }
+  function shiftName(id) { if (id === '中班' || id === '白班') return '白班'; if (id === '早班') return '早班'; const s = (DB.shifts || []).find(x => x.id === id || x.name === id); return s ? s.name : (id || ''); }
   function dish(id) { return (DB.dishes || []).find(x => x.id === id) || null; }
   function employee(id) { return (DB.employees || []).find(x => x.id === id) || null; }
   function equipment(id) { return (DB.equipment || []).find(x => x.id === id) || null; }
@@ -365,26 +365,26 @@
 
   /* ---------- plans ---------- */
   function planFilterBar(compact) {
-    return '<div class="table-toolbar"><div class="search"><input class="input" placeholder="搜索菜品、学校、线路…" data-table-search></div>' +
+    return '<div class="table-toolbar"><div class="search"><input class="input" placeholder="搜索菜品、学校…" data-table-search></div>' +
       '<select class="filter" data-table-filter="meal" data-live-filter><option value="">全部餐次</option>' + (DB.settings.meals || []).filter(m => m.active !== false).map(m => '<option value="' + esc(m.name) + '">' + esc(m.name) + '</option>').join('') + '</select>' +
       '<select class="filter" data-table-filter="school" data-live-filter><option value="">全部学校</option>' + (DB.settings.schools || []).map(s => '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>').join('') + '</select>' +
       '<button class="btn btn-primary btn-sm" data-act="plan-add">＋ 添加菜品</button><button class="btn btn-ghost btn-sm" data-act="plan-export">导出Excel</button><button class="btn btn-ghost btn-sm" data-act="plan-copy">复制上周</button></div>';
   }
   function renderPlans() {
-    const head = '<div class="page-head"><div><div class="lead">按日/周录入菜单、餐次、学校、线路与计划份数；修改已排程计划会被标记“待调整”，不会静默覆盖已执行任务。</div></div><div class="page-actions"><div class="segmented"><button class="' + (state.planTab === 'day' ? 'active' : '') + '" data-act="plan-tab" data-tab="day">日计划</button><button class="' + (state.planTab === 'week' ? 'active' : '') + '" data-act="plan-tab" data-tab="week">周计划</button></div><input class="input sm" type="date" value="' + state.date + '" data-change="plan-date" style="width:150px"><button class="btn btn-primary btn-sm" data-act="plan-add">＋ 添加菜品</button></div></div>';
+    const head = '<div class="page-head"><div><div class="lead">按日/周录入菜单、餐次、学校与计划份数；修改已排程计划会被标记“待调整”，不会静默覆盖已执行任务。</div></div><div class="page-actions"><div class="segmented"><button class="' + (state.planTab === 'day' ? 'active' : '') + '" data-act="plan-tab" data-tab="day">日计划</button><button class="' + (state.planTab === 'week' ? 'active' : '') + '" data-act="plan-tab" data-tab="week">周计划</button></div><input class="input sm" type="date" value="' + state.date + '" data-change="plan-date" style="width:150px"><button class="btn btn-primary btn-sm" data-act="plan-add">＋ 添加菜品</button></div></div>';
     if (state.planTab === 'week') return head + renderWeek();
     const plans = (DB.plans || []).filter(p => p.date === state.date && p.status !== '已归档');
     const total = plans.reduce((a, p) => a + num(p.quantity), 0);
     const byMeal = {}; plans.forEach(p => { byMeal[p.meal] = byMeal[p.meal] || []; byMeal[p.meal].push(p); });
     const planCard = plans.length ? Object.keys(byMeal).map(mid => {
-      const rows = byMeal[mid].sort((a, b) => String(a.school).localeCompare(String(b.school)) || String(a.line).localeCompare(String(b.line)));
+      const rows = byMeal[mid].sort((a, b) => String(a.school).localeCompare(String(b.school)) || String(a.dishName).localeCompare(String(b.dishName)));
       return '<div class="meal-block card"><div class="card-pad-sm"><div class="meal-head"><h3>' + esc(mealName(mid)) + ' <span class="badge badge-gray">' + rows.reduce((a, p) => a + num(p.quantity), 0).toLocaleString() + ' 份</span></h3><div class="line"></div><button class="link-btn" data-act="plan-add" data-meal="' + esc(mid) + '">＋ 加菜</button></div>' +
-        '<div class="table-wrap"><table class="tbl" data-table><thead><tr><th data-sortable>学校</th><th data-sortable>线路</th><th data-sortable>菜品</th><th data-sortable>班组</th><th class="num" data-sortable>计划份数</th><th class="num" data-sortable>BOM kg</th><th data-sortable>排程状态</th><th>任务</th><th class="actions">操作</th></tr></thead><tbody>' +
+        '<div class="table-wrap"><table class="tbl" data-table><thead><tr><th data-sortable>学校</th><th data-sortable>菜品</th><th data-sortable>班组</th><th class="num" data-sortable>计划份数</th><th class="num" data-sortable>BOM kg</th><th data-sortable>排程状态</th><th>任务</th><th class="actions">操作</th></tr></thead><tbody>' +
         rows.map(p => {
           const d = dish(p.dishId); const kg = d ? R.planKg(d, num(p.quantity)) : null; const ts = planTasks(p.id);
-          return '<tr data-filter-meal="' + esc(mealName(p.meal)) + '" data-filter-school="' + esc(schoolName(p.school)) + '" data-search="' + esc([p.dishName, schoolName(p.school), lineName(p.line), p.note].join(' ')).toLowerCase() + '"><td>' + esc(schoolName(p.school)) + '</td><td>' + esc(lineName(p.line)) + '</td><td class="dish-cell">' + esc(p.dishName) + '<div class="subline">' + esc(d ? d.status : '菜品已删除') + (p.note ? ' · ' + esc(p.note) : '') + '</div></td><td>' + esc(p.group || (d ? d.group : '')) + '</td><td class="num"><b>' + num(p.quantity).toLocaleString() + '</b></td><td class="num">' + (kg == null ? '<span class="text-amber">待完善</span>' : kg) + '</td><td>' + statusBadge(p.status) + '</td><td class="num">' + ts.length + '</td><td class="actions"><button class="btn btn-xs btn-ghost" data-act="plan-edit" data-id="' + esc(p.id) + '">编辑</button><button class="btn btn-xs btn-ghost" data-act="plan-duplicate" data-id="' + esc(p.id) + '">复制</button><button class="btn btn-xs btn-danger-soft" data-act="plan-del" data-id="' + esc(p.id) + '">删除</button></td></tr>';
+          return '<tr data-filter-meal="' + esc(mealName(p.meal)) + '" data-filter-school="' + esc(schoolName(p.school)) + '" data-search="' + esc([p.dishName, schoolName(p.school), p.note].join(' ')).toLowerCase() + '"><td>' + esc(schoolName(p.school)) + '</td><td class="dish-cell">' + esc(p.dishName) + '<div class="subline">' + esc(d ? d.status : '菜品已删除') + (p.note ? ' · ' + esc(p.note) : '') + '</div></td><td>' + esc(p.group || (d ? d.group : '')) + '</td><td class="num"><b>' + num(p.quantity).toLocaleString() + '</b></td><td class="num">' + (kg == null ? '<span class="text-amber">待完善</span>' : kg) + '</td><td>' + statusBadge(p.status) + '</td><td class="num">' + ts.length + '</td><td class="actions"><button class="btn btn-xs btn-ghost" data-act="plan-edit" data-id="' + esc(p.id) + '">编辑</button><button class="btn btn-xs btn-ghost" data-act="plan-duplicate" data-id="' + esc(p.id) + '">复制</button><button class="btn btn-xs btn-danger-soft" data-act="plan-del" data-id="' + esc(p.id) + '">删除</button></td></tr>';
         }).join('') + '</tbody></table></div></div></div>';
-    }).join('') : emptyState('这一天还没有生产计划', '先添加菜品、餐次、学校、线路和计划份数，系统才能计算BOM与批次。', '<button class="btn btn-primary" data-act="plan-add">＋ 添加第一道菜</button>');
+    }).join('') : emptyState('这一天还没有生产计划', '先添加菜品、餐次、学校和计划份数，系统才能计算BOM与批次。', '<button class="btn btn-primary" data-act="plan-add">＋ 添加第一道菜</button>');
     return head + '<div class="plan-summary"><div class="ps"><b>' + plans.length + '</b><span>计划菜品条数</span></div><div class="ps"><b>' + new Set(plans.map(p => p.dishId)).size + '</b><span>不同菜品</span></div><div class="ps"><b>' + total.toLocaleString() + '</b><span>计划总份数</span></div><div class="ps"><b>' + plans.filter(p => p.status === '待调整').length + '</b><span>待重新排程</span></div><div class="ps"><b>' + plans.filter(p => p.status === '已排程').length + '</b><span>已排程菜品</span></div></div>' + (plans.length ? planFilterBar() : '') + planCard + '<div class="alert alert-info mt16"><span class="ai">i</span><div><b>计划数量不是实际产量。</b>修改已开始执行的计划时，系统会保留原任务并提示重新排程，不会静默覆盖已完成工单。</div></div>';
   }
   function renderWeek() {
@@ -395,8 +395,8 @@
       return '<div class="day-card ' + (d === today() ? 'today ' : '') + (ps.length ? '' : 'empty-day') + '" data-act="plan-week-day" data-date="' + d + '"><div class="dow">' + weekday(d) + '</div><div class="dnum">' + Number(d.slice(8)) + '</div><div class="dmeta">' + (ps.length ? ps.length + ' 道菜 · ' + qty.toLocaleString() + ' 份' : '无计划') + '</div><div class="dbar"><i style="width:' + (ps.length ? 100 : 0) + '%"></i></div></div>';
     }).join('');
     const table = '<div class="card card-pad"><div class="section-head"><div><h2>' + start + ' — ' + addDays(start, 6) + '</h2><div class="sub">周计划总览；点击日期进入当日计划</div></div><div class="row"><button class="btn btn-ghost btn-sm" data-act="week-prev">← 上一周</button><button class="btn btn-ghost btn-sm" data-act="week-next">下一周 →</button><button class="btn btn-primary btn-sm" data-act="week-export">导出本周Excel</button></div></div><div class="day-strip">' + dayCards + '</div></div>' +
-      '<div class="card mt16"><div class="table-wrap"><table class="tbl" data-table><thead><tr><th data-sortable>日期</th><th data-sortable>餐次</th><th data-sortable>学校</th><th data-sortable>线路</th><th data-sortable>菜品</th><th class="num" data-sortable>份数</th><th data-sortable>状态</th></tr></thead><tbody>' +
-      plans.sort((a, b) => a.date.localeCompare(b.date) || String(a.meal).localeCompare(String(b.meal))).map(p => '<tr data-search="' + esc([p.dishName, schoolName(p.school), lineName(p.line)].join(' ')).toLowerCase() + '"><td class="nowrap">' + p.date + ' ' + weekday(p.date) + '</td><td>' + esc(mealName(p.meal)) + '</td><td>' + esc(schoolName(p.school)) + '</td><td>' + esc(lineName(p.line)) + '</td><td class="dish-cell">' + esc(p.dishName) + '</td><td class="num">' + num(p.quantity).toLocaleString() + '</td><td>' + statusBadge(p.status) + '</td></tr>').join('') +
+      '<div class="card mt16"><div class="table-wrap"><table class="tbl" data-table><thead><tr><th data-sortable>日期</th><th data-sortable>餐次</th><th data-sortable>学校</th><th data-sortable>菜品</th><th class="num" data-sortable>份数</th><th data-sortable>状态</th></tr></thead><tbody>' +
+      plans.sort((a, b) => a.date.localeCompare(b.date) || String(a.meal).localeCompare(String(b.meal))).map(p => '<tr data-search="' + esc([p.dishName, schoolName(p.school)].join(' ')).toLowerCase() + '"><td class="nowrap">' + p.date + ' ' + weekday(p.date) + '</td><td>' + esc(mealName(p.meal)) + '</td><td>' + esc(schoolName(p.school)) + '</td><td class="dish-cell">' + esc(p.dishName) + '</td><td class="num">' + num(p.quantity).toLocaleString() + '</td><td>' + statusBadge(p.status) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
     return '<div class="mt16">' + table + '</div>';
   }
@@ -407,13 +407,12 @@
   function openPlanAdd(preset) {
     preset = preset || {};
     openModal({
-      title: '添加生产计划', subtitle: '可一次录入多道菜；同一日期/餐次/学校/线路/菜品重复时会合并份数。', size: 'wide',
+      title: '添加生产计划', subtitle: '可一次录入多道菜；同一日期/餐次/学校/菜品重复时会合并份数。', size: 'wide',
       body: '<form id="plan-add-form" data-form="plan-add">' +
-        '<div class="form-grid cols-4">' +
+        '<div class="form-grid cols-3">' +
         field('生产日期 <span class="req">*</span>', '<input class="input" name="date" type="date" value="' + esc(preset.date || state.date) + '" required>') +
         field('餐次 <span class="req">*</span>', '<select class="input" name="meal">' + mealOptions(preset.meal || 'lunch') + '</select>') +
         field('学校 <span class="req">*</span>', '<select class="input" name="school">' + schoolOptions(preset.school || 'primary') + '</select>') +
-        field('生产线路', '<select class="input" name="line">' + lineOptions(preset.line || 'A') + '</select>') +
         '</div><div class="hr"></div><div class="section-head"><div><h3>菜品与数量</h3><div class="sub">计划份数由管理人员录入，系统按BOM折算原料和批次</div></div><button type="button" class="btn btn-ghost btn-sm" data-act="plan-add-row">＋ 增加一行</button></div>' +
         '<div class="table-wrap"><table class="tbl"><thead><tr><th style="width:42%">菜品</th><th style="width:18%">计划份数</th><th>备注</th><th></th></tr></thead><tbody id="plan-lines">' + [0, 1, 2].map(i => planRowHTML(i)).join('') + '</tbody></table></div>' +
         '<div class="alert alert-info mt12"><span class="ai">i</span><div>只录计划，不录实际产量。菜品为“待完善”时仍可录计划，但排程会明确提示缺失数据。</div></div>' +
@@ -421,13 +420,13 @@
     });
   }
   forms['plan-add'] = f => {
-    const fd = new FormData(f); const date = fd.get('date'); const meal = fd.get('meal'); const school = fd.get('school'); const line = fd.get('line');
+    const fd = new FormData(f); const date = fd.get('date'); const meal = fd.get('meal'); const school = fd.get('school'); const line = '';
     const rows = $$('.plan-line', f); const added = []; let merged = 0;
     rows.forEach(r => {
       const dishId = r.querySelector('.plan-dish').value; const qty = Number(r.querySelector('.plan-qty').value); const note = r.querySelector('.plan-note').value.trim();
       if (!dishId || !qty || qty <= 0) return;
       const d = dish(dishId); if (!d) return;
-      const existing = DB.plans.find(p => p.date === date && p.meal === meal && p.school === school && p.line === line && p.dishId === dishId);
+      const existing = DB.plans.find(p => p.date === date && p.meal === meal && p.school === school && p.dishId === dishId);
       if (existing) { existing.quantity = Number(existing.quantity || 0) + qty; if (note) existing.note = [existing.note, note].filter(Boolean).join('；'); existing.status = existing.status === '已排程' ? '待调整' : existing.status; merged++; }
       else {
         DB.plans.push({ id: uid('PL'), date, meal, school, line, dishId, dishName: d.name, group: d.group, quantity: qty, note, status: '草稿', createdAt: new Date().toISOString(), source: 'manual' });
@@ -441,14 +440,14 @@
   };
   function openDuplicatePlan(id) {
     const p = DB.plans.find(x => x.id === id); if (!p) return;
-    openModal({ title: '复制计划 · ' + p.dishName, size: 'narrow', body: '<form id="duplicate-form" data-form="plan-duplicate-save"><input type="hidden" name="id" value="' + esc(p.id) + '"><div class="form-grid">' + field('目标日期', '<input class="input" type="date" name="date" value="' + addDays(p.date, 1) + '" required>') + field('计划份数', '<input class="input" type="number" min="1" name="quantity" value="' + num(p.quantity) + '" required>') + field('学校', '<select class="input" name="school">' + schoolOptions(p.school) + '</select>') + field('线路', '<select class="input" name="line">' + lineOptions(p.line) + '</select>') + '</div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button class="btn btn-primary" type="submit">复制</button></div></form>' });
+    openModal({ title: '复制计划 · ' + p.dishName, size: 'narrow', body: '<form id="duplicate-form" data-form="plan-duplicate-save"><input type="hidden" name="id" value="' + esc(p.id) + '"><div class="form-grid">' + field('目标日期', '<input class="input" type="date" name="date" value="' + addDays(p.date, 1) + '" required>') + field('计划份数', '<input class="input" type="number" min="1" name="quantity" value="' + num(p.quantity) + '" required>') + field('学校', '<select class="input" name="school">' + schoolOptions(p.school) + '</select>') + '</div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button class="btn btn-primary" type="submit">复制</button></div></form>' });
   }
   forms['plan-duplicate-save'] = f => {
     const fd = new FormData(f); const p = DB.plans.find(x => x.id === fd.get('id')); if (!p) return;
     const date = fd.get('date'); const qty = Number(fd.get('quantity')); if (!date || !qty) throw new Error('日期和份数不能为空');
-    const exists = DB.plans.find(x => x.date === date && x.meal === p.meal && x.school === fd.get('school') && x.line === fd.get('line') && x.dishId === p.dishId);
+    const exists = DB.plans.find(x => x.date === date && x.meal === p.meal && x.school === fd.get('school') && x.dishId === p.dishId);
     if (exists) { exists.quantity = Number(exists.quantity) + qty; exists.status = exists.status === '已排程' ? '待调整' : exists.status; }
-    else DB.plans.push(Object.assign({}, p, { id: uid('PL'), date, quantity: qty, school: fd.get('school'), line: fd.get('line'), status: '草稿', createdAt: new Date().toISOString() }));
+    else DB.plans.push(Object.assign({}, p, { id: uid('PL'), date, quantity: qty, school: fd.get('school'), line: '', status: '草稿', createdAt: new Date().toISOString() }));
     saveDB('计划已复制'); closeModal(); refresh();
   };
   function planEdit(id) {
@@ -460,7 +459,6 @@
         field('生产日期', '<input class="input" type="date" name="date" value="' + esc(p.date) + '" ' + (planTasks(p.id).length ? 'disabled' : '') + '>', planTasks(p.id).length ? '已有任务，日期不可修改' : '') +
         field('计划份数 <span class="req">*</span>', '<input class="input" name="quantity" type="number" min="1" value="' + num(p.quantity) + '" required>') +
         field('学校', '<select class="input" name="school">' + schoolOptions(p.school) + '</select>') +
-        field('线路', '<select class="input" name="line">' + lineOptions(p.line) + '</select>') +
         field('备注', '<input class="input" name="note" value="' + esc(p.note || '') + '">', '', true) +
         '</div><div class="alert alert-warn mt12"><span class="ai">!</span><div>若该计划已有任务，修改份数后旧任务不会被静默覆盖，计划会标记为“待调整”，需要重新排程。已完成/进行中任务会保留。</div></div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button type="submit" class="btn btn-primary">保存修改</button></div></form>',
       size: 'wide'
@@ -471,7 +469,7 @@
     const newQty = Number(fd.get('quantity')); if (!newQty || newQty <= 0) throw new Error('计划份数必须大于0');
     const tasks = planTasks(p.id); const locked = tasks.filter(t => ['进行中', '已完成'].includes(t.status));
     if (locked.length) { const ok = await confirmDialog({ title: '已有执行中的任务', message: '该计划有 ' + locked.length + ' 个进行中/已完成任务。修改份数不会覆盖这些任务，但新数量需要重新排程。是否继续？', confirmText: '继续修改' }); if (!ok) return; }
-    p.quantity = newQty; p.school = fd.get('school'); p.line = fd.get('line'); p.note = fd.get('note'); if (!planTasks(p.id).length && fd.get('date')) p.date = fd.get('date');
+    p.quantity = newQty; p.school = fd.get('school'); p.note = fd.get('note'); if (!planTasks(p.id).length && fd.get('date')) p.date = fd.get('date');
     if (tasks.length) p.status = '待调整';
     store.audit('修改计划', p.date + ' ' + p.dishName + ' → ' + newQty + '份');
     saveDB('计划已修改' + (tasks.length ? '，请重新排程' : ''));
@@ -500,7 +498,7 @@
   act('plan-copy', () => openCopyWeek());
   function openCopyWeek() {
     const prev = addDays(state.week, -7);
-    openModal({ title: '复制上一周计划', size: 'narrow', body: '<form id="copy-form" data-form="copy-week"><div class="field"><label>源周起始日</label><input class="input" type="date" name="source" value="' + prev + '"></div><div class="field mt12"><label>目标周起始日</label><input class="input" type="date" name="target" value="' + state.week + '"></div><div class="alert alert-info mt12"><span class="ai">i</span><div>复制后日期按星期对应平移，份数、餐次、学校、线路一并复制；不会删除目标周已有计划。</div></div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button class="btn btn-primary" type="submit">复制</button></div></form>' });
+    openModal({ title: '复制上一周计划', size: 'narrow', body: '<form id="copy-form" data-form="copy-week"><div class="field"><label>源周起始日</label><input class="input" type="date" name="source" value="' + prev + '"></div><div class="field mt12"><label>目标周起始日</label><input class="input" type="date" name="target" value="' + state.week + '"></div><div class="alert alert-info mt12"><span class="ai">i</span><div>复制后日期按星期对应平移，份数、餐次、学校一并复制；不会删除目标周已有计划。</div></div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button class="btn btn-primary" type="submit">复制</button></div></form>' });
   }
   forms['copy-week'] = async f => {
     const fd = new FormData(f); const src = fd.get('source'); const tgt = fd.get('target');
@@ -512,7 +510,7 @@
       const nd = addDays(tgt, offset);
       const exists = DB.plans.find(x => x.date === nd && x.meal === p.meal && x.school === p.school && x.line === p.line && x.dishId === p.dishId);
       if (exists) { exists.quantity = Number(exists.quantity) + num(p.quantity); exists.status = exists.status === '已排程' ? '待调整' : exists.status; }
-      else { DB.plans.push(Object.assign({}, p, { id: uid('PL'), date: nd, status: '草稿', createdAt: new Date().toISOString() })); count++; }
+      else { DB.plans.push(Object.assign({}, p, { id: uid('PL'), date: nd, line: '', status: '草稿', createdAt: new Date().toISOString() })); count++; }
     });
     store.audit('复制周计划', src + ' → ' + tgt + '，新增 ' + count + ' 条'); saveDB('已复制 ' + count + ' 条计划'); closeModal(); state.week = tgt; state.planTab = 'week'; refresh();
   };
@@ -656,6 +654,7 @@
       field('标准工时（分钟/批）', '<input class="input" name="durationMin" type="number" min="0" step="0.1" value="' + (step.durationMin == null ? '' : step.durationMin) + '" placeholder="缺失留空">', '原始资料缺失时留空，系统标记待完善') +
       field('单批需要人数', '<input class="input" name="peoplePerBatch" type="number" min="1" step="1" value="' + (step.peoplePerBatch || 1) + '">') +
       field('设备类型', '<select class="input" name="equipmentType"><option value="" ' + (!step.equipmentType ? 'selected' : '') + '>辅助台（不占锅）</option><option value="M" ' + (step.equipmentType === 'M' ? 'selected' : '') + '>M 主荤锅</option><option value="S" ' + (step.equipmentType === 'S' ? 'selected' : '') + '>S 副荤锅</option><option value="V" ' + (step.equipmentType === 'V' ? 'selected' : '') + '>V 素菜锅</option><option value="F" ' + (step.equipmentType === 'F' ? 'selected' : '') + '>F 灵活锅（仅焯水）</option><option value="Z" ' + (step.equipmentType === 'Z' ? 'selected' : '') + '>Z 大蒸柜</option></select>') +
+      field('晚餐酱料', '<label class="check"><input type="checkbox" name="earlySauce" ' + (step.earlySauce ? 'checked' : '') + '> 可提前熬制（仅晚餐酱料，10:00后）</label>', '勾选后，晚餐酱料允许10:00—12:00或13:30—16:30熬制；其他工序仍按13:30后') +
       field('投料范围', '<select class="input" name="inputRule" id="input-rule"><option value="all" ' + (step.inputRule === 'all' ? 'selected' : '') + '>全部BOM原料</option><option value="meat" ' + (step.inputRule === 'meat' ? 'selected' : '') + '>仅肉类</option><option value="veg" ' + (step.inputRule === 'veg' ? 'selected' : '') + '>仅素菜/辅料</option><option value="none" ' + (step.inputRule === 'none' ? 'selected' : '') + '>无投料（汁/辅助）</option><option value="custom" ' + (step.inputRule && step.inputRule.startsWith('ingredient:') ? 'selected' : '') + '>指定原料</option></select>') +
       field('备注', '<input class="input" name="note" value="' + esc(step.note || '') + '">', '', true) +
       '</div><div class="hr"></div><div class="grid grid-2"><div class="field"><label>前置工序（可多选）</label><div class="check-grid two">' + (depChecks || '<span class="muted small">暂无其他工序</span>') + '</div></div><div class="field"><label>指定原料（投料范围为“指定原料”时生效）</label><div class="check-grid two">' + (ingChecks || '<span class="muted small">暂无BOM原料</span>') + '</div></div></div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button class="btn btn-primary" type="submit">保存工序</button></div></form>' });
@@ -682,7 +681,7 @@
     if (!step) return;
     step.name = String(fd.get('name') || '').trim(); step.sourceName = step.sourceName || step.name; step.operation = fd.get('operation'); step.phase = fd.get('phase');
     step.durationMin = fd.get('durationMin') === '' ? null : Number(fd.get('durationMin')); step.peoplePerBatch = Math.max(1, Number(fd.get('peoplePerBatch') || 1));
-    step.equipmentType = fd.get('equipmentType') || null; step.inputRule = inputRule; step.note = fd.get('note');
+    step.equipmentType = fd.get('equipmentType') || null; step.inputRule = inputRule; step.note = fd.get('note'); step.earlySauce = fd.get('earlySauce') === 'on';
     step.dependsOn = fd.getAll('deps'); step.durationConfigured = step.durationMin != null;
     if (isNew) d.steps.push(step); renumber(d);
     store.bumpProcess(d, isNew ? '新增工序 ' + step.name : '编辑工序 ' + step.name); d.status = dishStatus(d); store.audit(isNew ? '新增工序' : '编辑工序', d.name + ' / ' + step.name);
@@ -707,7 +706,7 @@
     if (state.peopleTab === 'shifts') return head + renderShifts();
     if (state.peopleTab === 'load') return head + renderPeopleLoad();
     const emps = (DB.employees || []).slice().sort((a, b) => String(a.group).localeCompare(String(b.group)) || String(a.shiftId).localeCompare(String(b.shiftId)) || String(a.code).localeCompare(String(b.code)));
-    return head + '<div class="table-toolbar"><div class="search"><input class="input" placeholder="搜索姓名/工号/班组…" data-table-search></div><select class="filter" data-table-filter="group" data-live-filter><option value="">全部班组</option>' + (DB.settings.groups || []).map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('') + '</select><select class="filter" data-table-filter="shift" data-live-filter><option value="">全部班次</option>' + (DB.shifts || []).map(s => '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>').join('') + '</select><span class="spacer"></span><span class="tiny-text muted">共 ' + emps.length + ' 人 · 早班 ' + emps.filter(e => e.shiftId === 'SH-EARLY').length + ' · 中班 ' + emps.filter(e => e.shiftId === 'SH-MID').length + '</span></div>' +
+    return head + '<div class="table-toolbar"><div class="search"><input class="input" placeholder="搜索姓名/工号/班组…" data-table-search></div><select class="filter" data-table-filter="group" data-live-filter><option value="">全部班组</option>' + (DB.settings.groups || []).map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('') + '</select><select class="filter" data-table-filter="shift" data-live-filter><option value="">全部班次</option>' + (DB.shifts || []).map(s => '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>').join('') + '</select><span class="spacer"></span><span class="tiny-text muted">共 ' + emps.length + ' 人 · 早班 ' + emps.filter(e => e.shiftId === 'SH-EARLY').length + ' · 白班 ' + emps.filter(e => e.shiftId === 'SH-MID').length + '</span></div>' +
       '<div class="table-wrap"><table class="tbl table-people" data-table><thead><tr><th data-sortable>工号</th><th data-sortable>姓名</th><th data-sortable>班组</th><th data-sortable>班次</th><th data-sortable>机动</th><th>设备</th><th>技能工序</th><th>兼岗</th><th data-sortable>状态</th><th class="actions">操作</th></tr></thead><tbody>' + emps.map(e => {
         const sh = (DB.shifts || []).find(x => x.id === e.shiftId);
         return '<tr data-filter-group="' + esc(e.group) + '" data-filter-shift="' + esc(sh ? sh.name : '') + '" data-search="' + esc([e.code, e.name, e.group, sh ? sh.name : '', (e.skills || []).join(' ')].join(' ')).toLowerCase() + '"><td class="mono">' + esc(e.code) + '</td><td><b>' + esc(e.name) + '</b><div class="subline">' + esc(e.note || '') + '</div></td><td>' + esc(e.group) + '</td><td>' + esc(sh ? sh.name : '未设班次') + '</td><td>' + (e.mobile ? badge('机动', 'orange') : '<span class="muted">—</span>') + '</td><td class="small">' + esc((e.equipmentTypes || []).join('、')) + '</td><td class="small truncate" title="' + esc((e.skills || []).join('、')) + '">' + esc((e.skills || []).slice(0, 5).join('、') + ((e.skills || []).length > 5 ? ' 等' : '')) + '</td><td>' + (e.canCrossGroup ? '可' : '—') + '</td><td>' + (e.active === false ? badge('停用', 'gray') : badge('在岗', 'green')) + '</td><td class="actions"><button class="btn btn-xs btn-ghost" data-act="person-edit" data-id="' + esc(e.id) + '">编辑</button><button class="btn btn-xs btn-ghost" data-act="person-toggle" data-id="' + esc(e.id) + '">' + (e.active === false ? '启用' : '停用') + '</button></td></tr>';
@@ -717,7 +716,7 @@
     return '<div class="table-toolbar"><div class="spacer"></div><button class="btn btn-primary btn-sm" data-act="shift-add">＋ 新增班次</button></div><div class="table-wrap"><table class="tbl"><thead><tr><th>班次</th><th>开始</th><th>结束</th><th>休息</th><th>人数</th><th>说明</th><th class="actions">操作</th></tr></thead><tbody>' + (DB.shifts || []).map(s => {
       const n = (DB.employees || []).filter(e => e.shiftId === s.id && e.active !== false).length;
       return '<tr><td><b>' + esc(s.name) + '</b></td><td class="mono">' + esc(s.start) + '</td><td class="mono">' + esc(s.end) + '</td><td class="mono">' + esc(s.breakStart) + '—' + esc(s.breakEnd) + '</td><td>' + n + '</td><td class="small">' + esc(s.note || '') + '</td><td class="actions"><button class="btn btn-xs btn-ghost" data-act="shift-edit" data-id="' + esc(s.id) + '">编辑</button><button class="btn btn-xs btn-danger-soft" data-act="shift-del" data-id="' + esc(s.id) + '">删除</button></td></tr>';
-    }).join('') + '</tbody></table></div><div class="alert alert-warn mt12"><span class="ai">!</span><div>早班 04:00—12:00，中班 07:00—16:30。同一员工只能属于一个班次；12:00—13:30 不安排生产。修改班次时间会影响排程可用窗口。</div></div>';
+    }).join('') + '</tbody></table></div><div class="alert alert-warn mt12"><span class="ai">!</span><div>早班 04:00—12:00，白班 07:00—16:30。同一员工只能属于一个班次；12:00—13:30 不安排生产。修改班次时间会影响排程可用窗口。</div></div>';
   }
   function renderPeopleLoad() {
     const date = state.date; const tasks = dateTasks(date).filter(t => t.startMin != null);
@@ -966,27 +965,27 @@
     const t = (DB.tasks || []).find(x => x.id === el.dataset.id); if (!t) return;
     openModal({ title: '任务详情', subtitle: t.date + ' · ' + t.dishName + ' / ' + t.stepName, size: 'wide', body: '<div class="grid grid-3"><div class="card card-pad-sm"><div class="tiny-text muted">时间</div><div style="font-size:18px;font-weight:800">' + esc(t.start || '待排') + (t.end ? '—' + esc(t.end) : '') + '</div><div class="tiny-text ' + (t.late ? 'text-red' : 'muted') + '">截止 ' + esc(t.deadline || '') + (t.late ? ' · 已超时' : '') + '</div></div><div class="card card-pad-sm"><div class="tiny-text muted">设备 / 岗位</div><div style="font-size:18px;font-weight:800">' + esc(t.equipmentCode || '辅助台') + '</div><div class="tiny-text muted">' + esc(t.equipmentName || '') + '</div></div><div class="card card-pad-sm"><div class="tiny-text muted">员工</div><div style="font-size:18px;font-weight:800">' + esc(t.employeeName || '未分配') + '</div><div class="tiny-text muted">' + esc(t.group || '') + ' · ' + esc(shiftName(t.shiftId)) + '</div></div></div>' +
       '<table class="tbl mt16"><tbody><tr><td class="muted">菜品</td><td><b>' + esc(t.dishName) + '</b></td><td class="muted">工序</td><td>' + esc(t.stepName) + '（' + esc(t.operation) + '）</td></tr><tr><td class="muted">批次</td><td>第 ' + t.batchNo + ' / ' + t.totalBatches + ' 批</td><td class="muted">处理重量</td><td>' + esc(t.unit === '盘/架' ? (t.displayWeight || '') : (t.batchWeight + ' kg')) + '</td></tr><tr><td class="muted">计划份数</td><td>' + esc(t.qty) + '</td><td class="muted">餐次/学校</td><td>' + esc(t.mealName) + ' · ' + esc(t.schoolName) + '</td></tr><tr><td class="muted">前置任务</td><td colspan="3">' + esc((t.depTaskIds || []).map(id => { const d = DB.tasks.find(x => x.id === id); return d ? d.stepName + ' 第' + d.batchNo + '批' : ''; }).filter(Boolean).join('；') || '无') + '</td></tr><tr><td class="muted">备注</td><td colspan="3">' + esc(t.note || '') + '</td></tr></tbody></table>' +
-      (t.shiftId === 'SH-EARLY' && t.status !== '已完成' ? '<div class="alert alert-warn mt12"><span class="ai">!</span><div>早班未完成任务可交接给中班：生成一条13:30开始的中班延续任务，原任务标记“已交接”。<button class="link-btn" data-act="task-handover" data-id="' + esc(t.id) + '" style="margin-left:6px">交接给中班 →</button></div></div>' : '') + '<form id="task-form" data-form="task-update" class="mt16"><input type="hidden" name="id" value="' + esc(t.id) + '"><div class="form-grid"><div class="field"><label>任务状态</label><select class="input" name="status">' + ['未开始', '进行中', '已完成', '异常', '待排程'].map(x => '<option ' + (t.status === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></div><div class="field"><label>现场备注</label><input class="input" name="note" value="' + esc(t.note || '') + '"></div></div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">关闭</button><button class="btn btn-primary" type="submit">更新任务</button></div></form>', footer: false });
+      (t.shiftId === 'SH-EARLY' && t.status !== '已完成' ? '<div class="alert alert-warn mt12"><span class="ai">!</span><div>早班未完成任务可交接给白班：生成一条13:30开始的白班延续任务，原任务标记“已交接”。<button class="link-btn" data-act="task-handover" data-id="' + esc(t.id) + '" style="margin-left:6px">交接给白班 →</button></div></div>' : '') + '<form id="task-form" data-form="task-update" class="mt16"><input type="hidden" name="id" value="' + esc(t.id) + '"><div class="form-grid"><div class="field"><label>任务状态</label><select class="input" name="status">' + ['未开始', '进行中', '已完成', '异常', '待排程'].map(x => '<option ' + (t.status === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></div><div class="field"><label>现场备注</label><input class="input" name="note" value="' + esc(t.note || '') + '"></div></div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">关闭</button><button class="btn btn-primary" type="submit">更新任务</button></div></form>', footer: false });
   });
   act('task-handover', el => {
     const t = DB.tasks.find(x => x.id === el.dataset.id); if (!t) return;
     const dup = (DB.tasks || []).some(x => x.planItemId === t.planItemId && x.stepId === t.stepId && x.batchNo === t.batchNo && x.status === '已交接');
     if (dup) { toast('该批次已经交接过', 'warn'); return; }
     const emps = (DB.employees || []).filter(e => e.active !== false && e.shiftId === 'SH-MID' && (e.skills || []).includes(t.operation) && (!t.equipmentType || (e.equipmentTypes || []).includes(t.equipmentType)));
-    if (!emps.length) { toast('没有具备该工序技能的中班员工，无法交接', 'err'); return; }
-    openModal({ title: '早班交接中班', subtitle: t.dishName + ' / ' + t.stepName + ' / 第' + t.batchNo + '批', size: 'narrow', body: '<form id="handover-form" data-form="handover-save" data-id="' + esc(t.id) + '"><div class="alert alert-info"><span class="ai">i</span><div>生成一条中班延续任务，时间从13:30开始；原早班任务保留并标记“已交接”。</div></div><div class="form-grid">' + field('交接员工', '<select class="input" name="employeeId">' + emps.map(e => '<option value="' + esc(e.id) + '">' + esc(e.name + ' · ' + (DB.shifts.find(s => s.id === e.shiftId) || {}).name) + '</option>').join('') + '</select>') + field('开始时间', '<input class="input" type="time" name="start" value="13:30">') + field('处理时长(分)', '<input class="input" type="number" min="1" name="duration" value="' + t.durationMin + '">') + field('交接说明', '<input class="input" name="note" value="早班未完成，交接中班继续">') + '</div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button class="btn btn-primary" type="submit">确认交接</button></div></form>' });
+    if (!emps.length) { toast('没有具备该工序技能的白班员工，无法交接', 'err'); return; }
+    openModal({ title: '早班交接白班', subtitle: t.dishName + ' / ' + t.stepName + ' / 第' + t.batchNo + '批', size: 'narrow', body: '<form id="handover-form" data-form="handover-save" data-id="' + esc(t.id) + '"><div class="alert alert-info"><span class="ai">i</span><div>生成一条白班延续任务，时间从13:30开始；原早班任务保留并标记“已交接”。</div></div><div class="form-grid">' + field('交接员工', '<select class="input" name="employeeId">' + emps.map(e => '<option value="' + esc(e.id) + '">' + esc(e.name + ' · ' + (DB.shifts.find(s => s.id === e.shiftId) || {}).name) + '</option>').join('') + '</select>') + field('开始时间', '<input class="input" type="time" name="start" value="13:30">') + field('处理时长(分)', '<input class="input" type="number" min="1" name="duration" value="' + t.durationMin + '">') + field('交接说明', '<input class="input" name="note" value="早班未完成，交接白班继续">') + '</div><div class="form-actions"><button type="button" class="btn btn-ghost" data-act="close-modal">取消</button><button class="btn btn-primary" type="submit">确认交接</button></div></form>' });
   });
   forms['handover-save'] = f => {
     const fd = new FormData(f); const t = DB.tasks.find(x => x.id === f.dataset.id); if (!t) return;
-    const emp = employee(fd.get('employeeId')); if (!emp) throw new Error('请选择中班员工');
+    const emp = employee(fd.get('employeeId')); if (!emp) throw new Error('请选择白班员工');
     const st = S.hhmm(fd.get('start') || '13:30'); const dur = Math.max(1, Number(fd.get('duration') || t.durationMin)); const en = st + dur;
     if (en > 990) throw new Error('交接任务必须在16:30前完成');
     const conflict = (DB.tasks || []).some(x => x.id !== t.id && x.date === t.date && x.employeeId === emp.id && x.startMin != null && st < x.endMin && en > x.startMin);
-    if (conflict) throw new Error('该中班员工在此时段已有任务，请换人或调整时间');
+    if (conflict) throw new Error('该白班员工在此时段已有任务，请换人或调整时间');
     const copy = Object.assign({}, t, { id: uid('T'), employeeId: emp.id, employeeName: emp.name, employeeCode: emp.code, shiftId: emp.shiftId, startMin: st, endMin: en, start: S.minToStr(st), end: S.minToStr(en), status: '未开始', late: false, note: (t.note ? t.note + '；' : '') + (fd.get('note') || '早班交接') });
     copy.depTaskIds = [];
     DB.tasks.push(copy); t.status = '已交接'; t.note = (t.note ? t.note + '；' : '') + '已交接给 ' + emp.name;
-    store.audit('早班交接', t.dishName + ' / ' + t.stepName + ' → ' + emp.name); saveDB('已生成中班交接任务'); closeModal(); refresh();
+    store.audit('早班交接', t.dishName + ' / ' + t.stepName + ' → ' + emp.name); saveDB('已生成白班交接任务'); closeModal(); refresh();
   };
   forms['task-update'] = f => {
     const fd = new FormData(f); const t = (DB.tasks || []).find(x => x.id === fd.get('id')); if (!t) return;
@@ -1001,7 +1000,7 @@
     let emps = (DB.employees || []).filter(e => e.active !== false);
     if (state.woGroup) emps = emps.filter(e => e.group === state.woGroup);
     if (state.woShift) emps = emps.filter(e => e.shiftId === state.woShift);
-    if (!state.woEmployeeId || !emps.some(e => e.id === state.woEmployeeId)) state.woEmployeeId = emps[0] ? emps[0].id : null;
+    if (!state.woEmployeeId || !emps.some(e => e.id === state.woEmployeeId) || !all.some(t => t.employeeId === state.woEmployeeId)) { const score = e => all.filter(t => t.employeeId === e.id).reduce((a, t) => a + (t.endMin - t.startMin || 0), 0); const ranked = emps.slice().sort((a, b) => score(b) - score(a)); state.woEmployeeId = (ranked[0] || {}).id || null; }
     const head = '<div class="page-head"><div><div class="lead">把排程结果变成员工当天可直接执行的工单：一人一页，含时间、设备、菜品、工序、批次、重量和前置任务。</div></div><div class="page-actions"><input class="input sm" type="date" value="' + date + '" data-change="wo-date" style="width:150px"><button class="btn btn-primary btn-sm" data-act="wo-print">打印当前视图</button><button class="btn btn-ghost btn-sm" data-act="wo-export">导出Excel</button></div></div>';
     const tabs = '<div class="tabs"><button class="' + (state.woTab === 'employee' ? 'active' : '') + '" data-act="wo-tab" data-tab="employee">按员工</button><button class="' + (state.woTab === 'team' ? 'active' : '') + '" data-act="wo-tab" data-tab="team">按班组</button><button class="' + (state.woTab === 'equipment' ? 'active' : '') + '" data-act="wo-tab" data-tab="equipment">按锅位</button><button class="' + (state.woTab === 'all' ? 'active' : '') + '" data-act="wo-tab" data-tab="all">全部工单</button></div>';
     if (!all.length) return head + tabs + emptyState('当天还没有排程任务', '先在“自动排程”生成任务，再打印工单。', '<button class="btn btn-primary" data-act="goto" data-route="schedule">去自动排程</button>');
@@ -1017,28 +1016,37 @@
     if (state.woTab === 'equipment') {
       const eqs = (DB.equipment || []).filter(e => e.active !== false && all.some(t => t.equipmentId === e.id));
       return head + tabs + toolbar + eqs.map(e => {
-        const ts = all.filter(t => t.equipmentId === e.id);
-        return '<div class="wo-card"><div class="wo-head"><div class="wo-avatar">' + esc(e.code.slice(0, 1)) + '</div><div><div class="wo-name">' + esc(e.code) + ' · ' + esc(e.name) + '</div><div class="wo-meta">' + esc(e.type) + ' · 容量 ' + esc(e.capacityKg) + 'kg · ' + ts.length + ' 项任务</div></div><div class="spacer"></div><button class="btn btn-xs btn-ghost no-print" data-act="wo-print-equipment" data-id="' + esc(e.id) + '">打印本设备</button></div>' + tasksTable(ts) + '<div class="wo-foot"><span>设备任务单</span><span>班长签字：________</span></div></div>';
+        const raw = all.filter(t => t.equipmentId === e.id);
+        const ts = S.mergeTasks(raw);
+        return '<div class="wo-card"><div class="wo-head"><div class="wo-avatar">' + esc(e.code.slice(0, 1)) + '</div><div><div class="wo-name">' + esc(e.code) + ' · ' + esc(e.name) + '</div><div class="wo-meta">' + esc(e.type) + ' · 容量 ' + esc(e.capacityKg) + 'kg · 合并后 ' + ts.length + ' 行 / 原始 ' + raw.length + ' 批</div></div><div class="spacer"></div><button class="btn btn-xs btn-ghost no-print" data-act="wo-print-equipment" data-id="' + esc(e.id) + '">打印本设备</button></div>' + tasksTable(ts) + '<div class="wo-foot"><span>设备任务单</span><span>班长签字：________</span></div></div>';
       }).join('') || emptyState('没有设备任务', '当天还没有已排设备任务。');
     }
-    return head + tabs + toolbar + '<div class="card"><div class="table-wrap"><table class="tbl" data-table><thead><tr><th>日期</th><th>时间</th><th>班次</th><th>员工</th><th>设备</th><th>菜品</th><th>工序</th><th class="num">批次</th><th class="num">重量</th><th>状态</th></tr></thead><tbody>' + all.map(t => '<tr data-search="' + esc([t.employeeName, t.dishName, t.equipmentCode, t.stepName].join(' ')).toLowerCase() + '"><td>' + esc(t.date) + '</td><td class="mono">' + esc(t.start || '') + '—' + esc(t.end || '') + '</td><td>' + esc(shiftName(t.shiftId)) + '</td><td>' + esc(t.employeeName) + '</td><td>' + esc(t.equipmentCode || '辅助台') + '</td><td class="dish-cell">' + esc(t.dishName) + '</td><td>' + esc(t.stepName) + '</td><td class="num">' + t.batchNo + '/' + t.totalBatches + '</td><td class="num">' + esc(t.unit === '盘/架' ? (t.displayWeight || '') : (t.batchWeight + 'kg')) + '</td><td>' + taskStatusBadge(t.status) + '</td></tr>').join('') + '</tbody></table></div></div>';
+    const mergedAll = S.mergeTasks(all);
+    return head + tabs + toolbar + '<div class="card"><div class="table-wrap"><table class="tbl" data-table><thead><tr><th>日期</th><th>时间</th><th>班次</th><th>员工</th><th>设备</th><th>菜品</th><th>工序</th><th class="num">批次</th><th class="num">总重量</th><th>状态</th></tr></thead><tbody>' + mergedAll.map(t => '<tr data-search="' + esc([t.employeeName, t.dishName, t.equipmentCode, t.stepName].join(' ')).toLowerCase() + '"><td>' + esc(t.date) + '</td><td class="mono">' + esc(t.timeText) + '</td><td>' + esc(shiftName(t.shiftId)) + '</td><td>' + esc(t.employeeName) + '</td><td>' + esc(t.equipmentCode || '辅助台') + '</td><td class="dish-cell">' + esc(t.dishName) + '</td><td>' + esc(t.stepName) + '</td><td class="num">' + esc(t.batchLabel) + '<div class="subline">第' + esc(t.batchNosText) + '批</div></td><td class="num">' + esc(t.weightText) + '</td><td>' + taskStatusBadge(t.status) + '</td></tr>').join('') + '</tbody></table></div></div>';
   }
   function tasksTable(ts) {
     if (!ts.length) return '<div class="wo-zero">本日无已排任务。</div>';
-    return '<table class="wo-tasks"><thead><tr><th>时间</th><th>菜品</th><th>工序</th><th>批次</th><th>重量</th><th class="hide-sm">备注</th></tr></thead><tbody>' + ts.map(t => '<tr><td class="wo-time">' + esc(t.start || '待排') + '<br>' + esc(t.end || '') + '</td><td>' + esc(t.dishName) + '</td><td>' + esc(t.stepName) + '</td><td>第' + t.batchNo + '/' + t.totalBatches + '</td><td>' + esc(t.unit === '盘/架' ? (t.displayWeight || '') : (t.batchWeight != null ? t.batchWeight + 'kg' : '—')) + '<div class="tiny-text muted">' + esc(t.qty) + '份</div></td><td class="hide-sm">' + esc(t.note || (t.late ? '超截止 ' + t.deadline : '')) + '</td></tr>').join('') + '</tbody></table>';
+    return '<table class="wo-tasks"><thead><tr><th>时间</th><th>菜品</th><th>工序</th><th>批次</th><th>总重量</th><th class="hide-sm">备注</th></tr></thead><tbody>' + ts.map(t => {
+      const time = t.merged ? t.timeText : ((t.start || '待排') + (t.end ? '—' + t.end : ''));
+      const batch = t.merged ? (t.batchLabel + '<div class="tiny-text muted">第' + esc(t.batchNosText) + '批</div>') : ('第' + t.batchNo + '/' + t.totalBatches + '批');
+      const weight = t.merged ? t.weightText : (t.unit === '盘/架' ? (t.displayWeight || '') : (t.batchWeight != null ? t.batchWeight + 'kg' : '—'));
+      return '<tr><td class="wo-time">' + esc(time) + '</td><td>' + esc(t.dishName) + '</td><td>' + esc(t.stepName) + (taskDepsText(t) ? '<div class="tiny-text muted">前置：' + esc(taskDepsText(t)) + '</div>' : '') + '</td><td>' + batch + '</td><td>' + esc(weight) + '<div class="tiny-text muted">' + esc(t.qty) + '份</div></td><td class="hide-sm">' + esc(t.note || (t.late ? '超截止 ' + t.deadline : '')) + '</td></tr>';
+    }).join('') + '</tbody></table>';
   }
   function workorderCard(e, ts) {
     const shift = (DB.shifts || []).find(s => s.id === e.shiftId) || {};
-    const total = ts.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0);
-    return '<div class="wo-card"><div class="wo-head"><div class="wo-avatar">' + esc(e.name.slice(-2)) + '</div><div><div class="wo-name">' + esc(e.name) + ' <span class="badge badge-gray">' + esc(e.code) + '</span></div><div class="wo-meta">' + esc(e.group) + ' · ' + esc(shift.name || '') + ' ' + esc(shift.start || '') + '—' + esc(shift.end || '') + ' · 任务 ' + ts.length + ' 项 / ' + total + ' 分钟</div></div><div class="spacer"></div><button class="btn btn-xs btn-ghost no-print" data-act="wo-print-one" data-id="' + esc(e.id) + '">打印此页</button></div>' + tasksTable(ts) + '<div class="wo-foot"><span>日期：' + esc(state.date) + ' · 热厨生产工单</span><span>员工签字：________ 班长：________</span></div></div>';
+    const merged = S.mergeTasks(ts);
+    const total = merged.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0);
+    return '<div class="wo-card"><div class="wo-head"><div class="wo-avatar">' + esc(e.name.slice(-2)) + '</div><div><div class="wo-name">' + esc(e.name) + ' <span class="badge badge-gray">' + esc(e.code) + '</span></div><div class="wo-meta">' + esc(e.group) + ' · ' + esc(shift.name || '') + ' ' + esc(shift.start || '') + '—' + esc(shift.end || '') + ' · 合并后 ' + merged.length + ' 行 / 原始 ' + ts.length + ' 批</div></div><div class="spacer"></div><button class="btn btn-xs btn-ghost no-print" data-act="wo-print-one" data-id="' + esc(e.id) + '">打印此页</button></div>' + tasksTable(merged) + '<div class="wo-foot"><span>日期：' + esc(state.date) + ' · 热厨生产工单</span><span>员工签字：________ 班长：________</span></div></div>';
   }
   function printWorkorders(employees) {
     const date = state.date;
     const pages = employees.map(e => {
-      const ts = dateTasks(date).filter(t => t.employeeId === e.id && t.startMin != null);
-      if (!ts.length) return '';
+      const raw = dateTasks(date).filter(t => t.employeeId === e.id && t.startMin != null);
+      if (!raw.length) return '';
+      const ts = S.mergeTasks(raw);
       const shift = (DB.shifts || []).find(s => s.id === e.shiftId) || {};
-      return '<section class="print-page"><div class="p-title">中央厨房热厨 · 每日员工工单</div><div class="p-meta"><span>日期：<b>' + esc(date) + '</b></span><span>姓名：<b>' + esc(e.name) + '</b></span><span>工号：' + esc(e.code) + '</span><span>班组：' + esc(e.group) + '</span><span>班次：' + esc(shift.name || '') + '</span></div><table class="p-table"><thead><tr><th style="width:13%">时间</th><th style="width:10%">设备/岗位</th><th style="width:18%">菜品</th><th style="width:14%">工序</th><th style="width:7%">批次</th><th style="width:9%">处理重量</th><th style="width:19%">前置任务</th><th>备注</th></tr></thead><tbody>' + ts.map(t => '<tr><td>' + esc(t.start || '待排') + '—' + esc(t.end || '') + '</td><td>' + esc(t.equipmentCode || '辅助台') + '<br><small>' + esc(positionLabel(t)) + '</small></td><td>' + esc(t.dishName) + '</td><td>' + esc(t.stepName) + (taskDepsText(t) ? '<br><small>前置：' + esc(taskDepsText(t)) + '</small>' : '') + '</td><td>第' + t.batchNo + '/' + t.totalBatches + '批</td><td>' + esc(t.unit === '盘/架' ? (t.displayWeight || '') : (t.batchWeight != null ? t.batchWeight + 'kg' : '—')) + '<br><small>计划' + esc(t.qty) + '份</small></td><td>' + esc(taskDepsText(t) || '—') + '</td><td>' + esc(t.note || (t.late ? '超截止' : '')) + '</td></tr>').join('') + '</tbody></table><div class="p-foot"><span>任务合计：' + ts.length + ' 项 · ' + ts.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0) + ' 分钟</span><span>员工签字：____________　班长：____________</span></div><div class="p-note">本工单为计划任务，不是实际产量记录。异常请及时向班长报告。</div></section>';
+      return '<section class="print-page"><div class="p-title">中央厨房热厨 · 每日员工工单</div><div class="p-meta"><span>日期：<b>' + esc(date) + '</b></span><span>姓名：<b>' + esc(e.name) + '</b></span><span>工号：' + esc(e.code) + '</span><span>班组：' + esc(e.group) + '</span><span>班次：' + esc(shift.name || '') + '</span></div><table class="p-table"><thead><tr><th style="width:15%">时间</th><th style="width:10%">设备/岗位</th><th style="width:18%">菜品</th><th style="width:15%">工序</th><th style="width:9%">批次</th><th style="width:10%">总重量</th><th style="width:17%">前置任务</th><th>备注</th></tr></thead><tbody>' + ts.map(t => '<tr><td>' + esc(t.timeText) + '</td><td>' + esc(t.equipmentCode || '辅助台') + '<br><small>' + esc(positionLabel(t)) + '</small></td><td>' + esc(t.dishName) + '</td><td>' + esc(t.stepName) + (t.depText ? '<br><small>前置：' + esc(t.depText) + '</small>' : '') + '</td><td>' + esc(t.batchLabel) + '<br><small>第' + esc(t.batchNosText) + '批</small></td><td>' + esc(t.weightText) + '<br><small>计划' + esc(t.qty) + '份</small></td><td>' + esc(taskDepsText(t) || '—') + '</td><td>' + esc(t.note || (t.late ? '超截止' : '')) + '</td></tr>').join('') + '</tbody></table><div class="p-foot"><span>合并后 ' + ts.length + ' 行 · 原始 ' + raw.length + ' 批 · ' + raw.reduce((a, t) => a + (t.endMin - t.startMin || 0), 0) + ' 分钟</span><span>员工签字：____________　班长：____________</span></div><div class="p-note">本工单为计划任务，不是实际产量记录；批次明细仍保留在后台“自动排程”中。异常请及时向班长报告。</div></section>';
     }).join('');
     if (!pages) return toast('没有可打印的已排任务', 'warn');
     const html = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>热厨员工工单 ' + date + '</title><style>body{font-family:"Microsoft YaHei",sans-serif;color:#000;margin:0;padding:0;font-size:11pt}.print-page{padding:8mm 7mm;page-break-after:always}.print-page:last-child{page-break-after:auto}.p-title{font-size:19pt;font-weight:800;text-align:center;letter-spacing:.06em;margin-bottom:5mm}.p-meta{display:flex;flex-wrap:wrap;gap:3mm 8mm;font-size:10.5pt;border:1px solid #333;padding:3mm 4mm;margin-bottom:4mm}.p-table{width:100%;border-collapse:collapse;font-size:10pt}.p-table th,.p-table td{border:1px solid #444;padding:2.2mm 1.8mm;vertical-align:top}.p-table th{background:#eee;font-weight:700}.p-foot{display:flex;justify-content:space-between;border:1px solid #333;border-top:0;padding:2.5mm 4mm;font-size:10pt}.p-note{margin-top:2.5mm;font-size:8.5pt;color:#444}@page{size:A4 portrait;margin:10mm 8mm}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>' + pages + '<script>window.onload=function(){setTimeout(function(){window.print()},250)}<\/script></body></html>';
@@ -1078,7 +1086,6 @@
       field('插单日期 <span class="req">*</span>', '<input class="input" type="date" name="date" value="' + state.date + '" required>') +
       field('餐次', '<select class="input" name="meal">' + mealOptions('lunch') + '</select>') +
       field('学校', '<select class="input" name="school">' + schoolOptions('primary') + '</select>') +
-      field('线路', '<select class="input" name="line">' + lineOptions('A') + '</select>') +
       field('菜品 <span class="req">*</span>', '<select class="input" name="dishId" required>' + dishOptions('') + '</select>') +
       field('新增生产数量 <span class="req">*</span>', '<input class="input" type="number" min="1" name="quantity" placeholder="份" required>') +
       field('要求完成时间', '<input class="input" type="time" name="requiredFinish" value="">', '留空则按该学校/餐次出餐截止') +
@@ -1088,7 +1095,7 @@
   act('insert-open', openInsertForm);
   forms['insert-preview'] = f => {
     const fd = new FormData(f);
-    const date = fd.get('date'), meal = fd.get('meal'), school = fd.get('school'), line = fd.get('line'), dishId = fd.get('dishId'), quantity = Number(fd.get('quantity')), requiredFinish = fd.get('requiredFinish'), reason = fd.get('reason'), note = fd.get('note');
+    const date = fd.get('date'), meal = fd.get('meal'), school = fd.get('school'), line = '', dishId = fd.get('dishId'), quantity = Number(fd.get('quantity')), requiredFinish = fd.get('requiredFinish'), reason = fd.get('reason'), note = fd.get('note');
     const d = dish(dishId); if (!d) throw new Error('请选择菜品'); if (!quantity || quantity <= 0) throw new Error('新增数量必须大于0');
     const clone = JSON.parse(JSON.stringify(DB));
     const item = { id: uid('PL'), date, meal, school, line, dishId, dishName: d.name, group: d.group, quantity, requiredFinish: requiredFinish || '', requiredFinishMin: requiredFinish ? S.hhmm(requiredFinish) : null, reason, note, status: '草稿', source: 'insert', createdAt: new Date().toISOString() };
@@ -1260,7 +1267,7 @@
     store.resetAll(); DB = store.getDB(); state.dishId = DB.dishes[0] ? DB.dishes[0].id : null; state.processDishId = state.dishId; saveDB('已恢复初始数据'); location.hash = '#/home'; setRoute('home');
   });
   function renderExcelImport(info) {
-    return '<div class="grid-side"><div><div class="card card-pad"><div class="section-head"><div><h2>Excel 导入</h2><div class="sub">支持“菜品 / BOM / 工艺 / 员工 / 设备 / 日计划”工作表；导入前预览，确认后写入</div></div></div><div class="alert alert-info"><span class="ai">i</span><div>同名菜品会更新，不会删除原有数据；缺省数据留空会标记待完善，不会编造。调料不要录入。</div></div><div class="row mt16"><label class="btn btn-primary" for="excel-file" style="margin:0">选择 Excel 文件</label><input id="excel-file" type="file" accept=".xlsx,.xls" style="display:none"><button class="btn btn-ghost" data-act="download-template">下载导入模板</button></div><div class="tiny-text muted mt8">支持 .xlsx / .xls；文件只在浏览器本地解析，不会上传服务器。</div></div><div class="card card-pad mt16"><div class="section-head"><h2>导入规则</h2></div><ul class="small" style="padding-left:18px;color:var(--muted);line-height:1.9"><li>菜品名称是匹配键；原料按名称在“BOM”表归组；</li><li>工艺的“前置工序”可填工序名称或顺序号；缺失工时留空；</li><li>员工按工号、设备按编号匹配；</li><li>日计划按日期、餐次、学校、线路、菜品匹配，重复时合并份数；</li><li>正式写入前必须经过预览确认。</li></ul></div></div><div><div class="card card-pad"><div class="section-head"><h2>当前数据量</h2></div><div class="stat-line"><span>菜品</span><b>' + (DB.dishes || []).length + '</b></div><div class="stat-line"><span>BOM记录</span><b>' + (DB.dishes || []).reduce((a, d) => a + d.bom.length, 0) + '</b></div><div class="stat-line"><span>工序</span><b>' + (DB.dishes || []).reduce((a, d) => a + d.steps.length, 0) + '</b></div><div class="stat-line"><span>员工/设备</span><b>' + (DB.employees || []).length + ' / ' + (DB.equipment || []).length + '</b></div><div class="stat-line"><span>计划/任务</span><b>' + (DB.plans || []).length + ' / ' + (DB.tasks || []).length + '</b></div></div><div class="card card-pad mt16"><div class="section-head"><h2>导入报告</h2></div><div class="small muted">本次初始导入来自 <b>BOM以及工时表.docx</b>。详细数据体检结果见“数据体检”页和项目根目录 <span class="mono">DATA_IMPORT_REPORT.md</span>。</div><div class="alert alert-warn mt12"><span class="ai">!</span><div>原始资料仅标注5月日期，没有年份；系统没有自动生成历史生产计划，避免把参考菜单当真实计划。</div></div></div></div></div>';
+    return '<div class="grid-side"><div><div class="card card-pad"><div class="section-head"><div><h2>Excel 导入</h2><div class="sub">支持“菜品 / BOM / 工艺 / 员工 / 设备 / 日计划”工作表；导入前预览，确认后写入</div></div></div><div class="alert alert-info"><span class="ai">i</span><div>同名菜品会更新，不会删除原有数据；缺省数据留空会标记待完善，不会编造。调料不要录入。</div></div><div class="row mt16"><label class="btn btn-primary" for="excel-file" style="margin:0">选择 Excel 文件</label><input id="excel-file" type="file" accept=".xlsx,.xls" style="display:none"><button class="btn btn-ghost" data-act="download-template">下载导入模板</button></div><div class="tiny-text muted mt8">支持 .xlsx / .xls；文件只在浏览器本地解析，不会上传服务器。</div></div><div class="card card-pad mt16"><div class="section-head"><h2>导入规则</h2></div><ul class="small" style="padding-left:18px;color:var(--muted);line-height:1.9"><li>菜品名称是匹配键；原料按名称在“BOM”表归组；</li><li>工艺的“前置工序”可填工序名称或顺序号；缺失工时留空；</li><li>员工按工号、设备按编号匹配；</li><li>日计划按日期、餐次、学校、菜品匹配，重复时合并份数；</li><li>正式写入前必须经过预览确认。</li></ul></div></div><div><div class="card card-pad"><div class="section-head"><h2>当前数据量</h2></div><div class="stat-line"><span>菜品</span><b>' + (DB.dishes || []).length + '</b></div><div class="stat-line"><span>BOM记录</span><b>' + (DB.dishes || []).reduce((a, d) => a + d.bom.length, 0) + '</b></div><div class="stat-line"><span>工序</span><b>' + (DB.dishes || []).reduce((a, d) => a + d.steps.length, 0) + '</b></div><div class="stat-line"><span>员工/设备</span><b>' + (DB.employees || []).length + ' / ' + (DB.equipment || []).length + '</b></div><div class="stat-line"><span>计划/任务</span><b>' + (DB.plans || []).length + ' / ' + (DB.tasks || []).length + '</b></div></div><div class="card card-pad mt16"><div class="section-head"><h2>导入报告</h2></div><div class="small muted">本次初始导入来自 <b>BOM以及工时表.docx</b>。详细数据体检结果见“数据体检”页和项目根目录 <span class="mono">DATA_IMPORT_REPORT.md</span>。</div><div class="alert alert-warn mt12"><span class="ai">!</span><div>原始资料仅标注5月日期，没有年份；系统没有自动生成历史生产计划，避免把参考菜单当真实计划。</div></div></div></div></div>';
   }
   act('download-template', () => { R.run('template', DB, {}); toast('导入模板已生成'); });
   act('json-download', () => { store.downloadJSON(); toast('JSON已开始下载'); });
@@ -1340,9 +1347,8 @@
       field('下午结束', '<input class="input" type="time" name="afternoonEnd" value="' + esc(s.afternoonEnd) + '">') +
       field('小学午餐截止', '<input class="input" type="time" name="primaryDeadline" value="' + esc(s.primaryDeadline) + '">') +
       field('中学午餐截止', '<input class="input" type="time" name="middleDeadline" value="' + esc(s.middleDeadline) + '">') +
-      field('早餐截止', '<input class="input" type="time" name="breakfastDeadline" value="' + esc(s.breakfastDeadline) + '">') +
       field('晚餐/下午截止', '<input class="input" type="time" name="dinnerDeadline" value="' + esc(s.dinnerDeadline) + '">') +
-      '</div><div class="alert alert-info mt12"><span class="ai">i</span><div>系统按小学/中学分别使用截止时间；07:00前只安排允许预处理的工序，12:00—13:30不排产。蒸柜参数在设备管理填写。</div></div><div class="form-actions"><button class="btn btn-primary" type="submit">保存系统参数</button></div></form></div><div class="card card-pad mt16"><div class="section-head"><div><h2>基础分类</h2><div class="sub">餐次/学校/线路用于计划筛选；当前版本支持“其他”作为自定义占位，可在计划中备注具体名称</div></div></div><div class="grid grid-3"><div><div class="row between"><div class="small" style="font-weight:700">餐次</div></div>' + (s.meals || []).map(m => '<div class="stat-line"><span>' + esc(m.name) + '</span><button class="link-btn" data-act="meal-toggle" data-id="' + esc(m.id) + '">' + (m.active === false ? '启用' : '停用') + '</button></div>').join('') + '</div><div><div class="row between"><div class="small" style="font-weight:700">学校类型</div><button class="link-btn" data-act="school-add">＋ 新增</button></div>' + (s.schools || []).map(x => '<div class="stat-line"><span>' + esc(x.name) + '</span><b>' + esc(x.deadline) + '</b></div>').join('') + '</div><div><div class="row between"><div class="small" style="font-weight:700">生产线路</div><button class="link-btn" data-act="line-add">＋ 新增</button></div>' + (s.lines || []).map(x => '<div class="stat-line"><span>' + esc(x.name) + '</span></div>').join('') + '</div></div><div class="tiny-text muted mt8">新增学校/线路后，生产计划下拉会自动出现。已有计划保留原名称。</div></div>';
+      '</div><div class="alert alert-info mt12"><span class="ai">i</span><div>系统按小学/中学分别使用截止时间；07:00前只安排允许预处理的工序，12:00—13:30不排产。蒸柜参数在设备管理填写。</div></div><div class="form-actions"><button class="btn btn-primary" type="submit">保存系统参数</button></div></form></div><div class="card card-pad mt16"><div class="section-head"><div><h2>基础分类</h2><div class="sub">餐次固定为午餐/晚餐；学校类型可维护。生产线路不参与新计划与排程</div></div></div><div class="grid grid-3"><div><div class="row between"><div class="small" style="font-weight:700">餐次</div></div>' + (s.meals || []).slice(0,2).map(m => '<div class="stat-line"><span>' + esc(m.name) + '</span><b>固定</b></div>').join('') + '</div><div><div class="row between"><div class="small" style="font-weight:700">学校类型</div><button class="link-btn" data-act="school-add">＋ 新增</button></div>' + (s.schools || []).map(x => '<div class="stat-line"><span>' + esc(x.name) + '</span><b>' + esc(x.deadline) + '</b></div>').join('') + '</div></div><div class="tiny-text muted mt8">当前只保留午餐/晚餐；学校类型可新增。生产线路字段仅用于历史归档，不参与新计划与排程。</div></div>';
   }
   act('meal-toggle', el => {
     const m = DB.settings.meals.find(x => x.id === el.dataset.id); if (!m) return;
@@ -1363,7 +1369,7 @@
   };
   forms['settings-save'] = f => {
     const fd = new FormData(f); const s = DB.settings;
-    s.batchKg = Number(fd.get('batchKg') || 25); ['prepStart', 'serviceStart', 'breakStart', 'breakEnd', 'afternoonEnd', 'primaryDeadline', 'middleDeadline', 'breakfastDeadline', 'dinnerDeadline'].forEach(k => s[k] = fd.get(k));
+    s.batchKg = Number(fd.get('batchKg') || 25); ['prepStart', 'serviceStart', 'breakStart', 'breakEnd', 'afternoonEnd', 'primaryDeadline', 'middleDeadline', 'dinnerDeadline'].forEach(k => s[k] = fd.get(k));
     store.audit('修改系统参数', '批次 ' + s.batchKg + 'kg，截止 ' + s.primaryDeadline + '/' + s.middleDeadline); saveDB('系统参数已保存'); refresh();
   };
 
@@ -1520,7 +1526,7 @@
       const meal = (DB.settings.meals || []).find(m => m.name === x.meal || m.id === x.meal); const school = (DB.settings.schools || []).find(s => s.name === x.school || s.id === x.school); const line = (DB.settings.lines || []).find(l => l.name === x.line || l.id === x.line);
       const exists = DB.plans.find(y => y.date === x.date && y.meal === (meal ? meal.id : x.meal) && y.school === (school ? school.id : x.school) && y.line === (line ? line.id : x.line) && y.dishId === d.id);
       if (exists) exists.quantity = Number(exists.quantity) + x.quantity;
-      else DB.plans.push({ id: uid('PL'), date: x.date, meal: meal ? meal.id : x.meal, school: school ? school.id : x.school, line: line ? line.id : x.line, dishId: d.id, dishName: d.name, group: d.group, quantity: x.quantity, note: x.note || '', status: '草稿', createdAt: now, source: 'excel' });
+      else DB.plans.push({ id: uid('PL'), date: x.date, meal: meal ? meal.id : x.meal, school: school ? school.id : x.school, line: '', dishId: d.id, dishName: d.name, group: d.group, quantity: x.quantity, note: x.note || '', status: '草稿', createdAt: now, source: 'excel' });
     });
   }
   document.addEventListener('change', async e => {
@@ -1533,7 +1539,7 @@
     DB = store.load();
     state.dishId = (DB.dishes || [])[0] ? DB.dishes[0].id : null;
     state.processDishId = state.dishId;
-    state.woEmployeeId = (DB.employees || [])[0] ? DB.employees[0].id : null;
+    state.woEmployeeId = null;
     state.semesterStart = (DB.plans || []).length ? DB.plans.map(p => p.date).sort()[0] : today().slice(0, 8) + '01';
     state.semesterEnd = today();
     // seed initial archive? no
